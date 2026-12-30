@@ -1,0 +1,27 @@
+[workspace]
+resolver = "3"
+members = ["crates/lang", "crates/core", "crates/app", "crates/terminal", "crates/mcp", "crates/agents", "crates/files", "crates/tools", "crates/telegram"]
+default-members = ["crates/app"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+repository = "https://github.com/uitlaber/boxfish"
+
+[workspace.dependencies]
+anyhow = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["rt-multi-thread", "net", "io-util", "sync", "macros", "time", "fs"] }
+
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false
+opt-level = 1
+
+[profile.release]
+lto = "thin"
+strip = true

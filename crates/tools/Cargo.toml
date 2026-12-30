@@ -1,0 +1,28 @@
+[package]
+name = "boxfish-tools"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+boxfish-lang = { path = "../lang" }
+boxfish-core = { path = "../core" }
+gpui-kit = "1.1"
+
+[dev-dependencies]
+gpui-kit = { version = "1.1", features = ["test-support"] }
+tempfile = "3"
+# Only to check that a pasted snippet never runs by itself in the terminal.
+boxfish-terminal = { path = "../terminal" }
+# The in-process SSH server of `crates/core/tests/common`, for tests and the demo.
+tokio.workspace = true
+russh = { version = "0.67.1", default-features = false, features = [
+  "ring", "flate2", "cipher-aes-cbc", "cipher-aes-ctr", "cipher-aes-gcm",
+  "kex-dh", "kex-ecdh", "kex-mlkem", "key-ecdsa", "key-rsa", "key-encryption", "hash-sha1",
+] }
+russh-sftp = "4.0"
+
+[features]
+# Lets a script click through the real window; see gpui-kit's driver docs.
+driver = ["gpui-kit/driver"]

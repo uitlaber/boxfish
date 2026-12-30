@@ -1,0 +1,11 @@
+[package]
+name = "boxfish-terminal"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+boxfish-lang = { path = "../lang" }
+gpui-kit = "1.1"
+alacritty_terminal = "0.26"

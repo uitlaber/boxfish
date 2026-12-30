@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="6 6 244 244">
+  <defs>
+    <linearGradient id="v3s-core" x1="0.1" y1="0" x2="0.9" y2="1">
+      <stop offset="0%" stop-color="#383c54"/>
+      <stop offset="100%" stop-color="#1b1c28"/>
+    </linearGradient>
+    <linearGradient id="v3s-gold" gradientUnits="userSpaceOnUse" x1="36" y1="44" x2="224" y2="212">
+      <stop offset="0%" stop-color="#ffed8a"/>
+      <stop offset="100%" stop-color="#de8004"/>
+    </linearGradient>
+    <linearGradient id="v3s-violet" gradientUnits="userSpaceOnUse" x1="26" y1="68" x2="162" y2="210">
+      <stop offset="0%" stop-color="#e5d4ff"/>
+      <stop offset="100%" stop-color="#7642e3"/>
+    </linearGradient>
+  </defs>
+
+  <!-- 16px-tuned bolder ribbon & cleaner single golden eye -->
+  <path d="M84 128 C102 106 112 50 142 50 L194 50 C215 50 230 65 230 86 L230 170 C230 191 215 206 194 206 L142 206 C112 206 102 150 84 128 Z" fill="url(#v3s-core)"/>
+  <circle cx="174" cy="122" r="20" fill="#ffe675"/>
+  <path d="M26 70 L84 128 C102 150 112 206 142 206 L168 206" fill="none" stroke="url(#v3s-violet)" stroke-width="36" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="26" cy="186" r="18" fill="url(#v3s-gold)"/>
+  <path d="M26 186 L84 128 C102 106 112 50 142 50 L194 50 C215 50 230 65 230 86 L230 170 C230 191 215 206 194 206 L148 206" fill="none" stroke="url(#v3s-gold)" stroke-width="36" stroke-linecap="butt" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,41 @@
+[package]
+name = "boxfish-mcp"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lib]
+name = "boxfish_mcp"
+
+# Stand-in for `boxfish.exe mcp`: the same stdio relay, used by tests and
+# handy for trying the server without the window binary.
+[[bin]]
+name = "boxfish-mcp"
+path = "src/main.rs"
+
+[dependencies]
+boxfish-lang = { path = "../lang" }
+boxfish-core = { path = "../core" }
+serde.workspace = true
+serde_json.workspace = true
+tokio = { workspace = true, features = ["io-std"] }
+tokio-util = "0.7"
+data-encoding = "2"
+rmcp = { version = "3.17", default-features = false, features = ["server", "client", "transport-io"] }
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = [
+  "Win32_Foundation", "Win32_Security", "Win32_Security_Authorization",
+  "Win32_System_Threading",
+] }
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[dev-dependencies]
+rmcp = { version = "3.17", default-features = false, features = ["client", "transport-child-process"] }
+rand = "0.10"
+tempfile = "3"
+russh-sftp = "4.0"
+russh = { version = "0.67.1", default-features = false, features = ["ring"] }

@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="13 12 232 232">
+  <defs>
+    <linearGradient id="v3-core" x1="0.1" y1="0" x2="0.9" y2="1">
+      <stop offset="0%" stop-color="#36394f"/>
+      <stop offset="55%" stop-color="#262838"/>
+      <stop offset="100%" stop-color="#191a26"/>
+    </linearGradient>
+    <linearGradient id="v3-gold" gradientUnits="userSpaceOnUse" x1="40" y1="50" x2="220" y2="206">
+      <stop offset="0%" stop-color="#ffed8a"/>
+      <stop offset="48%" stop-color="#ffc226"/>
+      <stop offset="100%" stop-color="#dc7f04"/>
+    </linearGradient>
+    <linearGradient id="v3-violet" gradientUnits="userSpaceOnUse" x1="30" y1="70" x2="160" y2="206">
+      <stop offset="0%" stop-color="#e3ceff"/>
+      <stop offset="52%" stop-color="#b485fa"/>
+      <stop offset="100%" stop-color="#6e3bde"/>
+    </linearGradient>
+    <linearGradient id="v3-fold-shadow" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#2c1659" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#2c1659" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="v3-cross-up" x1="1" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#25134d" stop-opacity="0.65"/>
+      <stop offset="100%" stop-color="#25134d" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="v3-cross-down" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#25134d" stop-opacity="0.65"/>
+      <stop offset="100%" stop-color="#25134d" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Recessed Dracula terminal core tightly aligned to ribbon centerline -->
+  <path d="M84 128 C102 108 112 56 142 56 L194 56 C214 56 228 70 228 90 L228 166 C228 186 214 200 194 200 L142 200 C112 200 102 148 84 128 Z" fill="url(#v3-core)"/>
+
+  <!-- Clean geometric golden eye & SSH tunnel nodes inside dark core -->
+  <circle cx="184" cy="108" r="12.5" fill="#ffe675"/>
+  <circle cx="144" cy="120" r="8" fill="#bd93f9"/>
+  <circle cx="158" cy="150" r="6.5" fill="#9c6ff2"/>
+
+  <!-- Under-strand: Dracula violet SSH tunnel band (upper tail -> crossover -> bottom bar) -->
+  <path d="M30 74 L84 128 C102 148 112 200 142 200 L166 200" fill="none" stroke="url(#v3-violet)" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Subtle directional cast shadows right off both edges of the golden over-strand -->
+  <path d="M74 118 L57 101" fill="none" stroke="url(#v3-cross-up)" stroke-width="30" stroke-linecap="butt"/>
+  <path d="M94 138 L108 154" fill="none" stroke="url(#v3-cross-down)" stroke-width="30" stroke-linecap="butt"/>
+
+  <!-- Seamless rounded lower-left tail cap sharing exact userSpaceOnUse gradient -->
+  <circle cx="30" cy="182" r="15" fill="url(#v3-gold)"/>
+
+  <!-- Over-strand: Continuous golden carapace ribbon (lower tail -> crossover -> top -> right -> bottom) -->
+  <path d="M30 182 L84 128 C102 108 112 56 142 56 L194 56 C214 56 228 70 228 90 L228 166 C228 186 214 200 194 200 L148 200" fill="none" stroke="url(#v3-gold)" stroke-width="30" stroke-linecap="butt" stroke-linejoin="round"/>
+
+  <!-- Subtle fold shadow on violet bar next to the clean architectural bottom seam -->
+  <rect x="132" y="185" width="16" height="30" fill="url(#v3-fold-shadow)" transform="rotate(180 140 200)"/>
+
+  <!-- Delicate top specular glint along golden carapace arc -->
+  <path d="M140 45 L194 45 C215 45 232 59 237 80" fill="none" stroke="#fff7c7" stroke-width="3" stroke-linecap="round" opacity="0.72"/>
+</svg>

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="6 6 244 244">
+  <!-- The small logo in one colour, for the menu bar of macOS: only the shape counts. -->
+  <circle cx="176" cy="122" r="20"/>
+  <g fill="none" stroke="#000" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M26 70 L84 128 C102 150 112 206 142 206 L168 206"/>
+    <path d="M26 186 L84 128 C102 106 112 50 142 50 L194 50 C215 50 230 65 230 86 L230 170 C230 191 215 206 194 206 L148 206"/>
+  </g>
+</svg>
