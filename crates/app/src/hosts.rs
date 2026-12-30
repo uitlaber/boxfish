@@ -3,7 +3,7 @@
 use crate::{
     app::{
         Boxfish, DeleteSelected, HOSTS_CONTEXT, OpenSelected, SelectLeft, SelectNext,
-        SelectPrevious, SelectRight, View,
+        SelectPrevious, SelectRight, TEXT_SIZE, View,
     },
     hotkeys::hint,
     widgets::{
@@ -465,7 +465,7 @@ impl Boxfish {
         // A name that does not fit its share takes room from the address.
         // Margins, padding, the badge, the gaps and the date are not shared.
         let fixed = 32. + 24. + 24. + if show_date { 92. + 12. } else { 0. };
-        let name = name_width(&host.name, FontWeight::NORMAL, text_size(window), window)
+        let name = name_width(&host.name, FontWeight::NORMAL, TEXT_SIZE, window)
             + label_room(host, window);
         let least_name = name.min(px(width - fixed - LEAST_ADDRESS)).max(px(110.));
         let on = self.selected.as_ref() == Some(&host.id);
@@ -490,7 +490,7 @@ impl Boxfish {
                     .min_w(least_name)
                     .gap_2()
                     .child(self.host_name(host))
-                    .children(environment_label(host, cx)),
+                    .children(environment_label(host, cx).map(|label| labelled(host, label))),
             )
             .child(
                 grow(div(), 1.5)
@@ -499,7 +499,9 @@ impl Boxfish {
                     .font_family(theme.mono_font_family.clone())
                     .text_size(px(13.))
                     .text_color(theme.muted_foreground)
-                    .child(shown_target(host)),
+                    .child(shown_target(host))
+                    .id(SharedString::from(format!("address-of-{}", host.id)))
+                    .test_support(),
             )
             .when(show_date, |this| {
                 this.child(
@@ -526,13 +528,15 @@ impl Boxfish {
         let theme = cx.theme();
         // Borders, padding, the badge and its gap leave this for the text.
         let room = px(width - 2. - 24. - 38. - 12.);
-        let name = name_width(&host.name, FontWeight::NORMAL, text_size(window), window);
+        let name = name_width(&host.name, FontWeight::NORMAL, TEXT_SIZE, window);
         // The label goes to the address when the name needs its line.
         let below = name + label_room(host, window) > room;
         let (above, below) = match environment_label(host, cx) {
             label if below => (None, label),
             label => (label, None),
         };
+        let above = above.map(|label| labelled(host, label));
+        let below = below.map(|label| labelled(host, label));
         let on = self.selected.as_ref() == Some(&host.id);
         let card = h_flex()
             .id(SharedString::from(format!("host-{}", host.id)))
@@ -848,9 +852,11 @@ fn card_columns(width: f32) -> usize {
     (((width - 32. + 8.) / (180. + 8.)).floor() as usize).max(1)
 }
 
-/// The size of the text of the list.
-fn text_size(window: &Window) -> Pixels {
-    window.text_style().font_size.to_pixels(window.rem_size())
+/// The environment label under an id a test finds it by.
+fn labelled(host: &Host, label: Div) -> impl IntoElement + use<> {
+    label
+        .id(SharedString::from(format!("label-of-{}", host.id)))
+        .test_support()
 }
 
 /// What `environment_label` and its gap take beside a name.

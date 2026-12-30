@@ -92,6 +92,10 @@ pub fn bind_keys(cx: &mut App) {
     hotkeys::init(cx);
 }
 
+/// The text of the window. The host list measures its names with it before
+/// the frame has it in the style.
+pub(crate) const TEXT_SIZE: Pixels = px(14.);
+
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum View {
     Hosts,
@@ -768,7 +772,7 @@ impl Render for Boxfish {
             .size_full()
             .bg(cx.theme().background)
             .text_color(cx.theme().foreground)
-            .text_size(px(14.))
+            .text_size(TEXT_SIZE)
             .on_action(cx.listener(|this, _: &FindHost, window, cx| {
                 if this.current.is_some() || this.switcher.is_some() {
                     return cx.propagate();

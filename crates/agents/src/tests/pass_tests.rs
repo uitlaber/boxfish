@@ -787,3 +787,31 @@ fn a_tooltip_of_endless_names_stays_in_the_window(cx: &mut TestAppContext) {
     stage.hang_up(agent);
     stage.wait(cx, "the end", |cx| passes(&stage, cx) == 0);
 }
+
+#[gpui_kit::test]
+fn odd_names_stay_one_line_in_the_list_of_the_page(cx: &mut TestAppContext) {
+    let stage = with_live(cx, &Hands::default());
+    let odd = "Касса 🧾👩‍💻 у главного входа 🧾👩‍💻\nвторой этаж, зал 2";
+    stage.set_hosts(
+        cx,
+        vec![live(&stage, "plain", "Касса"), live(&stage, "odd", odd)],
+    );
+    cx.simulate_window_resize(stage.window.into(), size(px(672.), px(460.)));
+    let plain = stage.agent("codex");
+    give(&stage, cx, &plain, "plain");
+    let strange = stage.agent("агент 🤖\nиз двух строк, который назвал себя очень длинно");
+    give(&stage, cx, &strange, "odd");
+    for language in LANGUAGES {
+        let _language = boxfish_lang::Here::new(language);
+        stage.in_window(cx, |window, _| window.refresh());
+        stage.frame(cx);
+        let [plain, odd] = [0, 1].map(|at| listed(&stage, cx, at));
+        for (part, (text, bounds)) in odd.iter().enumerate() {
+            assert!(!text.contains('\n'), "{text}");
+            assert_eq!(bounds.size.height, plain[part].1.size.height, "{text}");
+        }
+    }
+    stage.hang_up(plain);
+    stage.hang_up(strange);
+    stage.wait(cx, "the end", |cx| passes(&stage, cx) == 0);
+}

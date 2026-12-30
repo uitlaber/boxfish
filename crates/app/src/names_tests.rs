@@ -109,3 +109,53 @@ fn a_tooltip_of_an_endless_name_stays_in_the_window(cx: &mut TestAppContext) {
         assert_eq!(said.as_deref(), Some(endless.as_str()));
     }
 }
+
+/// Where a part of a host in the list is.
+fn part(opened: &Opened, cx: &mut TestAppContext, id: String) -> Bounds<Pixels> {
+    opened.in_window(cx, |window, cx| {
+        window.refresh();
+        window.render_frame(cx);
+        window.find(SharedString::from(id)).bounds()
+    })
+}
+
+/// A name takes room from the address, and sends the label down, only when it
+/// does not fit as it is painted.
+#[gpui_kit::test]
+fn what_fits_looks_as_it_did(cx: &mut TestAppContext) {
+    let hosts = vec![
+        production("one", "production-database-eu-1", "192.0.2.1"),
+        production("till", "Касса", "192.0.2.2"),
+    ];
+    for cards in [false, true] {
+        let opened = open_with(cx, hosts.clone(), |settings| settings.host_cards = cards);
+        for width in (720..=1400).step_by(10) {
+            cx.simulate_window_resize(opened.window.into(), size(px(width as f32), px(740.)));
+            cx.run_until_parked();
+            let [name, till] = ["one", "till"].map(|id| part(&opened, cx, format!("name-of-{id}")));
+            let [label, till_label] =
+                ["one", "till"].map(|id| part(&opened, cx, format!("label-of-{id}")));
+            let said = format!("cards {cards} at {width}: {name:?} {label:?}");
+            if cards {
+                if label.top() >= name.bottom() {
+                    // Borders, padding, the badge and its gap.
+                    let item = part(&opened, cx, "host-one".into());
+                    let room = item.size.width - px(76.);
+                    let text = shown(&opened, cx, "one").0;
+                    let needed = name.size.width + px(8.) + label.size.width;
+                    assert!(text.contains('…') || needed > room - px(1.5), "{said}");
+                }
+            } else {
+                // The address column starts where the one of a short name does,
+                // unless the name and its label fill theirs to the end.
+                let [address, other] =
+                    ["one", "till"].map(|id| part(&opened, cx, format!("address-of-{id}")));
+                if address.left() > other.left() + px(0.5) {
+                    let spare = address.left() - label.right() - px(12.);
+                    assert!(spare < px(1.5), "{said}: {spare:?} spare");
+                }
+                assert!(till.right() < till_label.left(), "{said}");
+            }
+        }
+    }
+}
