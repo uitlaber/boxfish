@@ -647,3 +647,45 @@ fn alike_long_hosts_are_told_apart_on_a_narrow_strip(cx: &mut TestAppContext) {
     stage.hang_up(agent);
     stage.wait(cx, "the end", |cx| passes(&stage, cx) == 0);
 }
+
+/// The strips move up when a permission ends, and the pointer may rest there.
+#[gpui_kit::test]
+fn a_tooltip_does_not_stay_over_another_server(cx: &mut TestAppContext) {
+    let stage = with_live(cx, &Hands::default());
+    let strips = Strips::open(&stage, cx);
+    stage.set_hosts(
+        cx,
+        vec![live(&stage, "one", "eu-1"), live(&stage, "two", "eu-2")],
+    );
+    let agent = stage.agent("claude");
+    give(&stage, cx, &agent, "one");
+    give(&stage, cx, &agent, "two");
+    // What the tooltip says once it had time to come up.
+    let said = |cx: &mut TestAppContext| {
+        cx.executor().advance_clock(Duration::from_secs(2));
+        cx.run_until_parked();
+        cx.update_window(strips.window.into(), |_, window, cx| {
+            window.render_frame(cx);
+            let tip = window.try_find("pass-tip-host");
+            tip.and_then(|tip| tip.label().map(str::to_string))
+        })
+        .unwrap()
+    };
+    cx.update_window(strips.window.into(), |_, window, cx| {
+        window.render_frame(cx);
+        window.hover("pass-strip-0", cx);
+    })
+    .unwrap();
+    assert_eq!(said(cx).as_deref(), Some("eu-1"));
+    let first = stage
+        .agents
+        .read_with(cx, |agents, _| agents.passes()[0].id);
+    stage
+        .agents
+        .update(cx, |agents, cx| agents.take_back(first, cx));
+    stage.wait(cx, "the end", |cx| passes(&stage, cx) == 1);
+    let after = said(cx);
+    assert_ne!(after.as_deref(), Some("eu-1"), "over the strip of eu-2");
+    stage.hang_up(agent);
+    stage.wait(cx, "the end", |cx| passes(&stage, cx) == 0);
+}

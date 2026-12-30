@@ -231,7 +231,7 @@ impl Render for PassStrips {
             };
             let (agent, host) = (name(pass), SharedString::from(pass.host_name.clone()));
             let whole = (one_line(&agent), one_line(&host));
-            h_flex()
+            let strip = h_flex()
                 .id(SharedString::from(format!("pass-strip-{at}")))
                 .role(Role::Label)
                 .test_support()
@@ -243,16 +243,6 @@ impl Render for PassStrips {
                 .border_b_1()
                 .border_color(theme.danger)
                 .bg(theme.danger.opacity(0.18))
-                .tooltip(move |window, cx| {
-                    let (agent, host) = whole.clone();
-                    Tooltip::element(move |_, _| {
-                        v_flex()
-                            .max_w(px(480.))
-                            .child(agent.clone())
-                            .child(host.clone())
-                    })
-                    .build(window, cx)
-                })
                 .child(
                     Icon::new(IconName::Timer)
                         .size(px(16.))
@@ -285,7 +275,27 @@ impl Render for PassStrips {
                         .child(strong("host", &host).text_ellipsis_middle()),
                 )
                 .child(left(pass, cx))
-                .child(take_back(format!("pass-take-{at}"), pass, &self.agents))
+                .child(take_back(format!("pass-take-{at}"), pass, &self.agents));
+            // The strips move up when one ends. What the element keeps, an
+            // open tooltip above all, belongs to the permission, not the place.
+            div()
+                .id(SharedString::from(format!("pass-of-{:?}", pass.id)))
+                .flex_none()
+                .tooltip(move |window, cx| {
+                    let (agent, host) = whole.clone();
+                    Tooltip::element(move |_, _| {
+                        v_flex().max_w(px(480.)).child(agent.clone()).child(
+                            div()
+                                .id("pass-tip-host")
+                                .role(Role::Label)
+                                .test_support()
+                                .aria_label(host.clone())
+                                .child(host.clone()),
+                        )
+                    })
+                    .build(window, cx)
+                })
+                .child(strip)
         });
         v_flex()
             .id("pass-strips")
