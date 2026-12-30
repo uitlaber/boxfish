@@ -8,7 +8,9 @@ use gpui_kit::{
     component::{
         ActiveTheme as _, Icon, Sizable as _,
         button::{Button, ButtonVariants as _},
-        h_flex, v_flex,
+        h_flex,
+        tooltip::Tooltip,
+        v_flex,
     },
     prelude::FluentBuilder as _,
     *,
@@ -21,15 +23,22 @@ pub(crate) const STRIP: f32 = 36.;
 /// More of them scroll.
 const STRIPS: usize = 4;
 
-/// The host keeps this much of its name beside a long name of an agent.
+/// What a long name of an agent keeps when the room is short. The usual short
+/// names are narrower than this and stay whole.
+const LEAST_AGENT: Pixels = px(96.);
+/// The host never gets less than this of its name.
 const LEAST_HOST: Pixels = px(72.);
+
+/// A strip is one line, whatever the name holds.
+fn one_line(name: &str) -> SharedString {
+    name.replace(['\n', '\r'], " ").into()
+}
 
 /// The width of a name on a strip.
 fn strong_width(name: &str, window: &Window) -> Pixels {
     let mut font = window.text_style().font();
     font.weight = FontWeight::SEMIBOLD;
-    // One line, as the strip shows it.
-    let name = name.replace(['\n', '\r'], " ");
+    let name = one_line(name);
     let run = TextRun {
         len: name.len(),
         font,
@@ -38,9 +47,7 @@ fn strong_width(name: &str, window: &Window) -> Pixels {
         underline: None,
         strikethrough: None,
     };
-    let line = window
-        .text_system()
-        .shape_line(name.into(), px(13.), &[run], None);
+    let line = window.text_system().shape_line(name, px(13.), &[run], None);
     line.width.ceil()
 }
 
@@ -159,12 +166,21 @@ fn left(pass: &Pass, cx: &App) -> Div {
 pub struct PassStrips {
     agents: Entity<Agents>,
     ticks: Ticks,
+    /// The names as the last frame laid them out, cut and all, by the id of
+    /// their element: a test cannot read painted text otherwise.
+    #[cfg(test)]
+    pub(crate) names: std::collections::HashMap<String, TextLayout>,
 }
 
 impl PassStrips {
     pub fn new(agents: Entity<Agents>, cx: &mut Context<Self>) -> Self {
         let ticks = ticks(&agents, cx);
-        let mut this = Self { agents, ticks };
+        let mut this = Self {
+            agents,
+            ticks,
+            #[cfg(test)]
+            names: Default::default(),
+        };
         this.tick(cx);
         this
     }
@@ -191,15 +207,30 @@ impl Render for PassStrips {
                 host = pass.host_name,
                 left = countdown(pass.left)
             );
-            let strong = |part: &str, text: SharedString| {
+            // Only a test keeps something from one name to the next.
+            #[cfg_attr(not(test), allow(unused_mut))]
+            let mut strong = |part: &str, text: &str| {
+                let id = format!("pass-strip-{part}-{at}");
+                let shown = one_line(text);
+                let least = match part {
+                    "agent" => LEAST_AGENT,
+                    _ => LEAST_HOST,
+                };
+                let least = strong_width(&shown, window).min(least);
+                let text = StyledText::new(shown);
+                #[cfg(test)]
+                self.names.insert(id.clone(), text.layout().clone());
                 div()
-                    .id(SharedString::from(format!("pass-strip-{part}-{at}")))
+                    .id(SharedString::from(id))
                     .test_support()
-                    .min_w_0()
-                    .truncate()
+                    .min_w(least)
+                    .overflow_hidden()
+                    .whitespace_nowrap()
                     .font_weight(FontWeight::SEMIBOLD)
                     .child(text)
             };
+            let (agent, host) = (name(pass), SharedString::from(pass.host_name.clone()));
+            let whole = (one_line(&agent), one_line(&host));
             h_flex()
                 .id(SharedString::from(format!("pass-strip-{at}")))
                 .role(Role::Label)
@@ -212,6 +243,16 @@ impl Render for PassStrips {
                 .border_b_1()
                 .border_color(theme.danger)
                 .bg(theme.danger.opacity(0.18))
+                .tooltip(move |window, cx| {
+                    let (agent, host) = whole.clone();
+                    Tooltip::element(move |_, _| {
+                        v_flex()
+                            .max_w(px(480.))
+                            .child(agent.clone())
+                            .child(host.clone())
+                    })
+                    .build(window, cx)
+                })
                 .child(
                     Icon::new(IconName::Timer)
                         .size(px(16.))
@@ -224,22 +265,24 @@ impl Render for PassStrips {
                         .min_w_0()
                         .gap(px(5.))
                         .text_size(px(13.))
-                        .child(strong("agent", name(pass)))
+                        .child({
+                            // The agent gives way first, down to its least
+                            // width: it names itself, and a long name must
+                            // not hide which server is meant.
+                            let mut agent = strong("agent", &agent).text_ellipsis();
+                            // So much that the share of the host is lost in rounding.
+                            agent.style().flex_shrink = Some(1e12);
+                            agent
+                        })
                         .child(
                             div()
                                 .flex_none()
                                 .whitespace_nowrap()
                                 .child(t!("делает всё без вопросов на")),
                         )
-                        .child({
-                            // The host gives way first, down to its least
-                            // width. Only then does the agent: it names itself,
-                            // and a long name must not push out the rest.
-                            let mut host = strong("host", pass.host_name.clone().into());
-                            // So much that the share of the agent is lost in rounding.
-                            host.style().flex_shrink = Some(1e12);
-                            host.min_w(strong_width(&pass.host_name, window).min(LEAST_HOST))
-                        }),
+                        // Alike names differ at the end as often as at the
+                        // beginning, so both stay.
+                        .child(strong("host", &host).text_ellipsis_middle()),
                 )
                 .child(left(pass, cx))
                 .child(take_back(format!("pass-take-{at}"), pass, &self.agents))

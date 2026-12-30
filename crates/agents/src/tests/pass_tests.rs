@@ -470,63 +470,180 @@ fn that_data_may_be_deleted_is_always_said_over_the_button(cx: &mut TestAppConte
     }
 }
 
-#[gpui_kit::test]
-fn a_strip_shortens_the_host_before_the_agent(cx: &mut TestAppContext) {
-    let stage = with_live(cx, &Hands::default());
-    let hour = Duration::from_secs(60 * 60);
-    let agents = stage.agents.clone();
-    let strips = cx.open_window(size(px(1180.), px(200.)), |window, cx| {
-        let strips = cx.new(|cx| crate::PassStrips::new(agents, cx));
-        Root::new(strips, window, cx)
-    });
-    let at = |cx: &mut TestAppContext, width: f32| {
-        cx.simulate_window_resize(strips.into(), size(px(width), px(200.)));
+/// The strips in a window of their own, over the same permissions.
+struct Strips {
+    window: WindowHandle<Root>,
+    view: Entity<crate::PassStrips>,
+}
+
+impl Strips {
+    fn open(stage: &Stage, cx: &mut TestAppContext) -> Self {
+        let agents = stage.agents.clone();
+        let mut made = None;
+        let window = cx.open_window(size(px(1180.), px(200.)), |window, cx| {
+            let view = cx.new(|cx| crate::PassStrips::new(agents, cx));
+            made = Some(view.clone());
+            Root::new(view, window, cx)
+        });
+        let view = made.unwrap();
+        Self { window, view }
+    }
+
+    /// Where the parts of a strip are in a window of this width, and what the
+    /// names on it read.
+    fn at(&self, cx: &mut TestAppContext, width: f32, at: usize) -> Strip {
+        cx.simulate_window_resize(self.window.into(), size(px(width), px(200.)));
         cx.run_until_parked();
-        cx.update_window(strips.into(), |_, window, cx| {
-            window.render_frame(cx);
-            ["pass-strip-agent-0", "pass-strip-host-0", "pass-take-0"]
-                .map(|id| window.find(id).bounds())
-        })
-        .unwrap()
-    };
-    let long =
-        "Агент, который назвал себя так длинно, что не влезет ни в одну полосу и ни в одно окно";
+        let [agent, host, take] = cx
+            .update_window(self.window.into(), |_, window, cx| {
+                window.refresh();
+                window.render_frame(cx);
+                ["agent", "host", "take"].map(|part| {
+                    let id = match part {
+                        "take" => format!("pass-take-{at}"),
+                        part => format!("pass-strip-{part}-{at}"),
+                    };
+                    window.find(gpui_kit::SharedString::from(id)).bounds()
+                })
+            })
+            .unwrap();
+        let [agent_reads, host_reads] = ["agent", "host"].map(|part| {
+            let id = format!("pass-strip-{part}-{at}");
+            self.view.read_with(cx, |view, _| view.names[&id].text())
+        });
+        Strip {
+            agent,
+            host,
+            take,
+            agent_reads,
+            host_reads,
+        }
+    }
+}
+
+#[derive(Debug)]
+struct Strip {
+    agent: Bounds<Pixels>,
+    host: Bounds<Pixels>,
+    take: Bounds<Pixels>,
+    agent_reads: String,
+    host_reads: String,
+}
+
+/// A permission for an hour on the host `id`.
+fn give(stage: &Stage, cx: &mut TestAppContext, agent: &Agent, id: &str) {
+    let before = passes(stage, cx);
+    let call = ask(stage, agent, id);
+    stage.wait(cx, "the request", |cx| stage.waiting(cx) == 1);
+    let request = stage.broker.pending()[0].id;
+    let hour = Duration::from_secs(60 * 60);
+    stage.broker.approve_for(request, hour).unwrap();
+    stage.reply(cx, call).json();
+    stage.wait(cx, "the permission", |cx| passes(stage, cx) == before + 1);
+}
+
+const LONG_AGENT: &str =
+    "Агент, который назвал себя так длинно, что не влезет ни в одну полосу и ни в одно окно";
+
+const LANGUAGES: [boxfish_lang::Language; 2] = [
+    boxfish_lang::Language::Russian,
+    boxfish_lang::Language::English,
+];
+
+#[gpui_kit::test]
+fn a_strip_shortens_a_long_agent_before_the_host(cx: &mut TestAppContext) {
+    let stage = with_live(cx, &Hands::default());
+    let strips = Strips::open(&stage, cx);
     for (name, host) in [
         ("claude-code", LONG_HOST),
+        ("codex", LONG_HOST),
         // There is room for both.
+        ("claude", "Касса"),
         ("claude backend", "Касса"),
-        (long, LONG_HOST),
-        (long, "Касса"),
+        (LONG_AGENT, LONG_HOST),
+        (LONG_AGENT, "Касса"),
+        // Cuts fall between characters, and a strip stays one line.
+        (
+            LONG_AGENT,
+            "Касса 🧾👩‍💻 у главного входа 🧾👩‍💻\nвторой этаж, зал 2",
+        ),
     ] {
         stage.set_hosts(cx, vec![live(&stage, "live", host)]);
         let agent = stage.agent(name);
-        let call = ask(&stage, &agent, "live");
-        stage.wait(cx, "the request", |cx| stage.waiting(cx) == 1);
-        let id = stage.broker.pending()[0].id;
-        stage.broker.approve_for(id, hour).unwrap();
-        stage.reply(cx, call).json();
-        stage.wait(cx, "the permission", |cx| passes(&stage, cx) == 1);
-        for language in [
-            boxfish_lang::Language::Russian,
-            boxfish_lang::Language::English,
-        ] {
+        give(&stage, cx, &agent, "live");
+        for language in LANGUAGES {
             let _language = boxfish_lang::Here::new(language);
-            let [whole, whole_host, _] = at(cx, 1180.);
-            let [agent, host, take] = at(cx, 720.);
-            if name != long {
-                let lost = whole.size.width - agent.size.width;
-                assert!(lost < px(0.01), "{name}: {agent:?} {whole:?}");
+            let whole = strips.at(cx, 1600., 0);
+            let strip = strips.at(cx, 720., 0);
+            let said = format!("{name}: {strip:?}");
+            if name != LONG_AGENT {
+                assert_eq!(strip.agent_reads, name, "{said}");
+                let lost = whole.agent.size.width - strip.agent.size.width;
+                assert!(lost < px(0.01), "{said}");
+            } else {
+                assert!(strip.agent_reads.ends_with('…'), "{said}");
+                assert!(strip.agent.size.width >= px(96.), "{said}");
             }
-            // A short host is whole, a long one keeps its beginning.
-            let least = whole_host.size.width.min(px(72.));
-            assert!(host.size.width >= least, "{name}: {host:?}");
-            assert!(
-                agent.right() < host.left() && host.right() < take.left(),
-                "{name}"
-            );
-            assert!(take.right() <= px(720.), "{name}: {take:?}");
+            if host == "Касса" {
+                assert_eq!(strip.host_reads, host, "{said}");
+            } else {
+                // Both ends of a cut host are on the screen.
+                let line = host.replace('\n', " ");
+                if strip.host_reads != line {
+                    let (start, end) = strip.host_reads.split_once('…').expect(&said);
+                    assert!(!start.is_empty() && !end.is_empty(), "{said}");
+                    assert!(line.starts_with(start) && line.ends_with(end), "{said}");
+                }
+            }
+            assert!(!strip.host_reads.contains('\n'), "{said}");
+            assert!(strip.agent.right() < strip.host.left(), "{said}");
+            assert!(strip.host.right() < strip.take.left(), "{said}");
+            assert!(strip.take.right() <= px(720.), "{said}");
         }
         stage.hang_up(agent);
         stage.wait(cx, "the end", |cx| passes(&stage, cx) == 0);
     }
+}
+
+/// Whoever takes a permission back has to see on which server.
+#[gpui_kit::test]
+fn alike_long_hosts_are_told_apart_on_a_narrow_strip(cx: &mut TestAppContext) {
+    let stage = with_live(cx, &Hands::default());
+    let strips = Strips::open(&stage, cx);
+    let hosts = ["production-database-eu-1", "production-database-eu-2"];
+    stage.set_hosts(
+        cx,
+        vec![live(&stage, "one", hosts[0]), live(&stage, "two", hosts[1])],
+    );
+    let agent = stage.agent(LONG_AGENT);
+    give(&stage, cx, &agent, "one");
+    give(&stage, cx, &agent, "two");
+    for language in LANGUAGES {
+        let _language = boxfish_lang::Here::new(language);
+        let [one, two] = [0, 1].map(|at| strips.at(cx, 720., at));
+        assert_ne!(one.host_reads, two.host_reads);
+        for strip in [&one, &two] {
+            let number = strip.host_reads.chars().last().unwrap();
+            assert!(matches!(number, '1' | '2'), "{strip:?}");
+            assert!(strip.take.right() <= px(720.), "{strip:?}");
+        }
+        // Narrower still, the ends stay.
+        let [one, two] = [0, 1].map(|at| strips.at(cx, 600., at));
+        assert_ne!(one.host_reads, two.host_reads, "{one:?} {two:?}");
+    }
+    // The spoken label keeps the whole names, as far as the broker keeps them.
+    let said = stage.agents.read_with(cx, |agents, _| {
+        agents.passes()[0].agent.claimed_name.clone()
+    });
+    let spoken = cx
+        .update_window(strips.window.into(), |_, window, cx| {
+            window.render_frame(cx);
+            window.find("pass-strip-0").label().map(str::to_string)
+        })
+        .unwrap()
+        .unwrap();
+    assert!(spoken.contains(&said), "{spoken}");
+    assert!(hosts.iter().any(|host| spoken.contains(host)), "{spoken}");
+    stage.hang_up(agent);
+    stage.wait(cx, "the end", |cx| passes(&stage, cx) == 0);
 }
