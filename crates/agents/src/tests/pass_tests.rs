@@ -596,6 +596,9 @@ fn a_strip_shortens_a_long_agent_before_the_host(cx: &mut TestAppContext) {
                 }
             }
             assert!(!strip.host_reads.contains('\n'), "{said}");
+            // A short host is whole, a long one is never cut to nothing.
+            let least = whole.host.size.width.min(px(72.));
+            assert!(strip.host.size.width >= least, "{said}");
             assert!(strip.agent.right() < strip.host.left(), "{said}");
             assert!(strip.host.right() < strip.take.left(), "{said}");
             assert!(strip.take.right() <= px(720.), "{said}");
