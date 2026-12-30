@@ -59,11 +59,20 @@ pub fn os_badge(os: Option<&OsInfo>, side: f32, cx: &App) -> Div {
     }
 }
 
+/// What the label of an environment says; a normal host has none.
+pub fn environment_name(environment: Environment) -> Option<&'static str> {
+    match environment {
+        Environment::Normal => None,
+        Environment::Test => Some(t!("тестовый")),
+        Environment::Production => Some(t!("боевой")),
+    }
+}
+
 pub fn environment_label(host: &Host, cx: &App) -> Option<Div> {
-    let (text, color) = match host.environment {
-        Environment::Normal => return None,
-        Environment::Test => (t!("тестовый"), cx.theme().info),
-        Environment::Production => (t!("боевой"), cx.theme().danger),
+    let text = environment_name(host.environment)?;
+    let color = match host.environment {
+        Environment::Production => cx.theme().danger,
+        _ => cx.theme().info,
     };
     Some(
         div()

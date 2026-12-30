@@ -6,11 +6,13 @@ use crate::{
         SelectPrevious, SelectRight, View,
     },
     hotkeys::hint,
-    widgets::{empty_state, environment_label, key_hint, last_used, logo, os_badge},
+    widgets::{
+        empty_state, environment_label, environment_name, key_hint, last_used, logo, os_badge,
+    },
 };
 use boxfish_agents::{cut_name, name_width, names_tip, one_line};
 use boxfish_core::{
-    model::{Environment, Host, HostId, new_id, parse_target},
+    model::{Host, HostId, new_id, parse_target},
     secrets::{self, Secret},
     ssh_config, store,
     text::io_text,
@@ -853,12 +855,9 @@ fn text_size(window: &Window) -> Pixels {
 
 /// What `environment_label` and its gap take beside a name.
 fn label_room(host: &Host, window: &Window) -> Pixels {
-    let text = match host.environment {
-        Environment::Normal => return px(0.),
-        Environment::Test => t!("тестовый"),
-        Environment::Production => t!("боевой"),
-    };
-    name_width(text, FontWeight::NORMAL, px(12.), window) + px(8.)
+    environment_name(host.environment).map_or(px(0.), |text| {
+        name_width(text, FontWeight::NORMAL, px(12.), window) + px(8.)
+    })
 }
 
 /// A flex item that takes `share` of the free width, whatever its content.

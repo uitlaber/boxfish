@@ -31,23 +31,21 @@ const LEAST_AGENT: Pixels = px(96.);
 /// The host never gets less than this of its name.
 const LEAST_HOST: Pixels = px(72.);
 
-/// An agent's or a host's name on a line of a permission: how much of it is
-/// left when the room is short.
+/// The `"agent"` or `"host"` name on a line of a permission, with what is left
+/// of it when the room is short.
 fn kept(
-    id: &str,
+    part: &str,
     name: &str,
     weight: FontWeight,
     size: Pixels,
     window: &Window,
 ) -> (Div, TextLayout) {
-    let least = match id.contains("-agent-") {
-        true => LEAST_AGENT,
-        false => LEAST_HOST,
-    };
+    let agent = part == "agent";
+    let least = if agent { LEAST_AGENT } else { LEAST_HOST };
     let least = name_width(name, weight, size, window).min(least);
-    let (mut cut, layout) = cut_name(name);
-    cut = cut.min_w(least).font_weight(weight);
-    if id.contains("-agent-") {
+    let (cut, layout) = cut_name(name);
+    let mut cut = cut.min_w(least).font_weight(weight);
+    if agent {
         // The agent gives way first: it names itself, and a long name must not
         // hide which server is meant. Its end is the part that says least.
         cut = cut.text_ellipsis();
@@ -217,7 +215,7 @@ impl Render for PassStrips {
             #[cfg_attr(not(test), allow(unused_mut))]
             let mut strong = |part: &str, text: &str| {
                 let id = format!("pass-strip-{part}-{at}");
-                let (cut, _layout) = kept(&id, text, FontWeight::SEMIBOLD, px(13.), window);
+                let (cut, _layout) = kept(part, text, FontWeight::SEMIBOLD, px(13.), window);
                 #[cfg(test)]
                 self.names.insert(id.clone(), _layout);
                 cut.id(SharedString::from(id)).test_support()
@@ -334,7 +332,7 @@ impl Render for PassList {
             #[cfg_attr(not(test), allow(unused_mut))]
             let mut cut = |part: &str, text: &str, weight| {
                 let id = format!("pass-row-{part}-{at}");
-                let (cut, _layout) = kept(&id, text, weight, size, window);
+                let (cut, _layout) = kept(part, text, weight, size, window);
                 #[cfg(test)]
                 self.names.insert(id.clone(), _layout);
                 cut.id(SharedString::from(id)).test_support()

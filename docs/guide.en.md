@@ -53,6 +53,8 @@ If a password, a key passphrase or a confirmation code is needed, Boxfish asks f
 
 **Connect through another server.** If a host can only be reached through a server in between, add that server to Boxfish first. Then choose it in “Connect through” in the settings of the host. Its own settings are used to log in to it, and the key of each server is checked separately. The terminal, files, tunnels and agents all go this way. The chain can be longer: the server in between can have its own “Connect through”. If you delete the server in between, the host will not connect directly but will ask you to choose another way.
 
+**Long names.** When the name of a host does not fit in the list, its beginning and end stay, and the address is shortened first. Point at the name to see it in full.
+
 **Environment.** Mark important servers as “Production”. Boxfish shows them in red and asks again before running snippets, and an agent cannot do anything there without your permission: for one action or [for a while](#permission-for-a-while).
 
 ## Keys
@@ -281,7 +283,7 @@ When an agent has a lot to do on a production server, you do not have to answer 
 Until the time is up this agent does **everything without asking** on this server: runs any commands, reads and writes files, reads the terminal and logs, starts, stops and restarts containers. It can delete data too. Questions about the server's key, a password or a code still come to you.
 
 - **To whom:** only to the connection of the agent that sent the request, and only on this server. Another agent, even with the same name, and the same agent after it reconnects ask again.
-- **Always in sight:** a red strip under the tabs shows the agent, the server and the time left. When the names do not fit, a long name of the agent is shortened first, and the server keeps the beginning and the end of its name; point at the strip to see both in full. The Agents page has a list instead, and the host says “no questions”.
+- **Always in sight:** a red strip under the tabs shows the agent, the server and the time left. When the names do not fit, a long name of the agent is shortened first, and the server keeps the beginning and the end of its name; point at the strip to see both in full. The Agents page has the list “Allowed for a while” instead, its names are shortened the same way, and the host says “no questions”.
 - **Take back:** a button on the strip and in the list. It also cuts short what the agent is doing by this permission right now: Boxfish asks the server to end the command. A program that ignores such a request or went to the background may keep running. A start, stop or restart of a container that has begun is finished on the server, so that the container is not left down halfway. Actions you allowed separately are not cut short.
 - **It ends by itself:** when the time is up, the agent disconnects, Boxfish closes, you press “Stop all” (“Resume” does not bring it back), the host is deleted or hidden from agents, or its address, user, route or “Production” mark changes. Neither sleep nor a changed clock makes it longer. An action that began in time is finished. But if the agent disconnects or cancels its command, or you press “Stop all”, Boxfish asks the server to end a command that runs by the permission.
 - **In the journal:** such actions are marked “By temporary permission”, and giving it and its end are lines of their own.
