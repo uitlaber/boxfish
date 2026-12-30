@@ -109,6 +109,11 @@ pub struct Boxfish {
     pub search: Entity<InputState>,
     pub list_focus: FocusHandle,
     pub list_scroll: ScrollHandle,
+    /// The names in the host list as the last frame laid them out, cut and
+    /// all: a test cannot read painted text otherwise.
+    #[cfg(test)]
+    pub(crate) host_names:
+        std::cell::RefCell<std::collections::HashMap<boxfish_core::model::HostId, TextLayout>>,
     /// Scroll the selected host into view at the next frame.
     pub reveal: bool,
     pub form: HostForm,
@@ -316,6 +321,8 @@ impl Boxfish {
             search,
             list_focus: cx.focus_handle(),
             list_scroll: ScrollHandle::new(),
+            #[cfg(test)]
+            host_names: Default::default(),
             reveal: false,
             form,
             details_tab: DetailsTab::Settings,

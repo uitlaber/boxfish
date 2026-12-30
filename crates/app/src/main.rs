@@ -49,6 +49,8 @@ mod mac;
 mod menu_bar;
 #[cfg(all(test, any(target_os = "macos", windows)))]
 mod menu_bar_tests;
+#[cfg(test)]
+mod names_tests;
 mod notifications;
 mod palette;
 #[cfg(target_os = "macos")]

@@ -1,16 +1,18 @@
 //! Temporary permissions on the screen: a strip under the tabs and the list on
 //! the page. They only show what the broker says and take it back.
 
-use crate::{card::text, hub::Agents};
+use crate::{
+    card::text,
+    hub::Agents,
+    names::{cut_name, name_width, names_tip, one_line},
+};
 use boxfish_mcp::Pass;
 use gpui_kit::{
     assets::IconName,
     component::{
         ActiveTheme as _, Icon, Sizable as _,
         button::{Button, ButtonVariants as _},
-        h_flex,
-        tooltip::Tooltip,
-        v_flex,
+        h_flex, v_flex,
     },
     prelude::FluentBuilder as _,
     *,
@@ -29,26 +31,30 @@ const LEAST_AGENT: Pixels = px(96.);
 /// The host never gets less than this of its name.
 const LEAST_HOST: Pixels = px(72.);
 
-/// A strip is one line, whatever the name holds.
-fn one_line(name: &str) -> SharedString {
-    name.replace(['\n', '\r'], " ").into()
-}
-
-/// The width of a name on a strip.
-fn strong_width(name: &str, window: &Window) -> Pixels {
-    let mut font = window.text_style().font();
-    font.weight = FontWeight::SEMIBOLD;
-    let name = one_line(name);
-    let run = TextRun {
-        len: name.len(),
-        font,
-        color: transparent_black(),
-        background_color: None,
-        underline: None,
-        strikethrough: None,
+/// An agent's or a host's name on a line of a permission: how much of it is
+/// left when the room is short.
+fn kept(
+    id: &str,
+    name: &str,
+    weight: FontWeight,
+    size: Pixels,
+    window: &Window,
+) -> (Div, TextLayout) {
+    let least = match id.contains("-agent-") {
+        true => LEAST_AGENT,
+        false => LEAST_HOST,
     };
-    let line = window.text_system().shape_line(name, px(13.), &[run], None);
-    line.width.ceil()
+    let least = name_width(name, weight, size, window).min(least);
+    let (mut cut, layout) = cut_name(name);
+    cut = cut.min_w(least).font_weight(weight);
+    if id.contains("-agent-") {
+        // The agent gives way first: it names itself, and a long name must not
+        // hide which server is meant. Its end is the part that says least.
+        cut = cut.text_ellipsis();
+        // So much that the share of the host is lost in rounding.
+        cut.style().flex_shrink = Some(1e12);
+    }
+    (cut, layout)
 }
 
 /// Room the strips take under the tabs.
@@ -211,26 +217,16 @@ impl Render for PassStrips {
             #[cfg_attr(not(test), allow(unused_mut))]
             let mut strong = |part: &str, text: &str| {
                 let id = format!("pass-strip-{part}-{at}");
-                let shown = one_line(text);
-                let least = match part {
-                    "agent" => LEAST_AGENT,
-                    _ => LEAST_HOST,
-                };
-                let least = strong_width(&shown, window).min(least);
-                let text = StyledText::new(shown);
+                let (cut, _layout) = kept(&id, text, FontWeight::SEMIBOLD, px(13.), window);
                 #[cfg(test)]
-                self.names.insert(id.clone(), text.layout().clone());
-                div()
-                    .id(SharedString::from(id))
-                    .test_support()
-                    .min_w(least)
-                    .overflow_hidden()
-                    .whitespace_nowrap()
-                    .font_weight(FontWeight::SEMIBOLD)
-                    .child(text)
+                self.names.insert(id.clone(), _layout);
+                cut.id(SharedString::from(id)).test_support()
             };
             let (agent, host) = (name(pass), SharedString::from(pass.host_name.clone()));
-            let whole = (one_line(&agent), one_line(&host));
+            let whole = vec![
+                ("pass-tip-agent", one_line(&agent)),
+                ("pass-tip-host", one_line(&host)),
+            ];
             let strip = h_flex()
                 .id(SharedString::from(format!("pass-strip-{at}")))
                 .role(Role::Label)
@@ -255,24 +251,14 @@ impl Render for PassStrips {
                         .min_w_0()
                         .gap(px(5.))
                         .text_size(px(13.))
-                        .child({
-                            // The agent gives way first, down to its least
-                            // width: it names itself, and a long name must
-                            // not hide which server is meant.
-                            let mut agent = strong("agent", &agent).text_ellipsis();
-                            // So much that the share of the host is lost in rounding.
-                            agent.style().flex_shrink = Some(1e12);
-                            agent
-                        })
+                        .child(strong("agent", &agent))
                         .child(
                             div()
                                 .flex_none()
                                 .whitespace_nowrap()
                                 .child(t!("делает всё без вопросов на")),
                         )
-                        // Alike names differ at the end as often as at the
-                        // beginning, so both stay.
-                        .child(strong("host", &host).text_ellipsis_middle()),
+                        .child(strong("host", &host)),
                 )
                 .child(left(pass, cx))
                 .child(take_back(format!("pass-take-{at}"), pass, &self.agents));
@@ -281,20 +267,7 @@ impl Render for PassStrips {
             div()
                 .id(SharedString::from(format!("pass-of-{:?}", pass.id)))
                 .flex_none()
-                .tooltip(move |window, cx| {
-                    let (agent, host) = whole.clone();
-                    Tooltip::element(move |_, _| {
-                        v_flex().max_w(px(480.)).child(agent.clone()).child(
-                            div()
-                                .id("pass-tip-host")
-                                .role(Role::Label)
-                                .test_support()
-                                .aria_label(host.clone())
-                                .child(host.clone()),
-                        )
-                    })
-                    .build(window, cx)
-                })
+                .tooltip(names_tip(whole))
                 .child(strip)
         });
         v_flex()
@@ -312,12 +285,20 @@ impl Render for PassStrips {
 pub(crate) struct PassList {
     agents: Entity<Agents>,
     ticks: Ticks,
+    /// As on the strips.
+    #[cfg(test)]
+    pub(crate) names: std::collections::HashMap<String, TextLayout>,
 }
 
 impl PassList {
     pub(crate) fn new(agents: Entity<Agents>, cx: &mut Context<Self>) -> Self {
         let ticks = ticks(&agents, cx);
-        let mut this = Self { agents, ticks };
+        let mut this = Self {
+            agents,
+            ticks,
+            #[cfg(test)]
+            names: Default::default(),
+        };
         this.tick(cx);
         this
     }
@@ -347,7 +328,23 @@ impl Render for PassList {
                 host = pass.host_name,
                 left = countdown(pass.left)
             );
-            h_flex()
+            let size = window.text_style().font_size;
+            let size = size.to_pixels(window.rem_size());
+            // Only a test keeps something from one name to the next.
+            #[cfg_attr(not(test), allow(unused_mut))]
+            let mut cut = |part: &str, text: &str, weight| {
+                let id = format!("pass-row-{part}-{at}");
+                let (cut, _layout) = kept(&id, text, weight, size, window);
+                #[cfg(test)]
+                self.names.insert(id.clone(), _layout);
+                cut.id(SharedString::from(id)).test_support()
+            };
+            let (agent, host) = (name(pass), SharedString::from(pass.host_name.clone()));
+            let whole = vec![
+                ("pass-tip-agent", one_line(&agent)),
+                ("pass-tip-host", one_line(&host)),
+            ];
+            let row = h_flex()
                 .id(SharedString::from(format!("pass-row-{at}")))
                 .role(Role::Label)
                 .test_support()
@@ -362,13 +359,7 @@ impl Render for PassList {
                         .flex_none()
                         .text_color(theme.danger),
                 )
-                .child(
-                    div()
-                        .min_w_0()
-                        .max_w(px(180.))
-                        .truncate()
-                        .child(pass.host_name.clone()),
-                )
+                .child(cut("host", &host, FontWeight::NORMAL))
                 .child(
                     div()
                         .flex_none()
@@ -376,13 +367,7 @@ impl Render for PassList {
                         .text_color(theme.danger)
                         .child(t!("боевой")),
                 )
-                .child(
-                    div()
-                        .min_w_0()
-                        .truncate()
-                        .font_weight(FontWeight::SEMIBOLD)
-                        .child(name(pass)),
-                )
+                .child(cut("agent", &agent, FontWeight::SEMIBOLD))
                 .child(
                     div()
                         .flex_1()
@@ -401,7 +386,12 @@ impl Render for PassList {
                         .text_color(theme.muted_foreground)
                         .child(until),
                 )
-                .child(take_back(format!("pass-end-{at}"), pass, &self.agents))
+                .child(take_back(format!("pass-end-{at}"), pass, &self.agents));
+            // As on the strips: the tooltip belongs to the permission.
+            div()
+                .id(SharedString::from(format!("pass-listed-{:?}", pass.id)))
+                .tooltip(names_tip(whole))
+                .child(row)
         });
         v_flex().when(!passes.is_empty(), |this| {
             this.gap_1()

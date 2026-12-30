@@ -692,3 +692,98 @@ fn a_tooltip_does_not_stay_over_another_server(cx: &mut TestAppContext) {
     stage.hang_up(agent);
     stage.wait(cx, "the end", |cx| passes(&stage, cx) == 0);
 }
+
+/// What the list of the page reads for the names of a permission.
+fn listed(stage: &Stage, cx: &mut TestAppContext, at: usize) -> [(String, Bounds<Pixels>); 2] {
+    ["agent", "host"].map(|part| {
+        let id = format!("pass-row-{part}-{at}");
+        let bounds = stage.in_window(cx, |window, cx| {
+            window.render_frame(cx);
+            window
+                .find(gpui_kit::SharedString::from(id.clone()))
+                .bounds()
+        });
+        let text = stage
+            .page
+            .read_with(cx, |page, cx| page.passes.read(cx).names[&id].text());
+        (text, bounds)
+    })
+}
+
+#[gpui_kit::test]
+fn alike_hosts_are_told_apart_in_the_list_of_the_page(cx: &mut TestAppContext) {
+    let stage = with_live(cx, &Hands::default());
+    let hosts = ["production-database-eu-1", "production-database-eu-2"];
+    stage.set_hosts(
+        cx,
+        vec![live(&stage, "one", hosts[0]), live(&stage, "two", hosts[1])],
+    );
+    // A window of 720 less the narrow navigation beside the page.
+    cx.simulate_window_resize(stage.window.into(), size(px(672.), px(460.)));
+    for name in [LONG_AGENT, "codex"] {
+        let agent = stage.agent(name);
+        give(&stage, cx, &agent, "one");
+        give(&stage, cx, &agent, "two");
+        for language in LANGUAGES {
+            let _language = boxfish_lang::Here::new(language);
+            stage.in_window(cx, |window, _| window.refresh());
+            stage.frame(cx);
+            let rows = [0, 1].map(|at| listed(&stage, cx, at));
+            let said = format!("{name}: {rows:?}");
+            assert_ne!(rows[0][1].0, rows[1][1].0, "{said}");
+            for (at, [agent, host]) in rows.iter().enumerate() {
+                if name == LONG_AGENT {
+                    assert!(agent.0.ends_with('…'), "{said}");
+                    assert!(agent.1.size.width >= px(96.), "{said}");
+                } else {
+                    assert_eq!(agent.0, name, "{said}");
+                }
+                assert!(host.0.ends_with("-1") || host.0.ends_with("-2"), "{said}");
+                assert!(host.0.starts_with("prod"), "{said}");
+                let take = stage.bounds(cx, ["pass-end-0", "pass-end-1"][at]);
+                assert!(host.1.right() < agent.1.left(), "{said}");
+                assert!(agent.1.right() < take.left(), "{said}");
+                assert!(take.right() <= px(672.), "{said}");
+                let row = stage.label(cx, ["pass-row-0", "pass-row-1"][at]);
+                assert!(hosts.iter().any(|h| row.as_ref().unwrap().contains(h)));
+            }
+        }
+        stage.hang_up(agent);
+        stage.wait(cx, "the end", |cx| passes(&stage, cx) == 0);
+    }
+}
+
+#[gpui_kit::test]
+fn a_tooltip_of_endless_names_stays_in_the_window(cx: &mut TestAppContext) {
+    let stage = with_live(cx, &Hands::default());
+    let strips = Strips::open(&stage, cx);
+    let endless = "очень-длинное-имя ".repeat(90);
+    stage.set_hosts(cx, vec![live(&stage, "live", &endless)]);
+    let agent = stage.agent(&endless);
+    give(&stage, cx, &agent, "live");
+    let view = Bounds::new(Default::default(), size(px(720.), px(460.)));
+    for (window, over) in [
+        (strips.window, "pass-strip-0"),
+        (stage.window, "pass-row-0"),
+    ] {
+        cx.simulate_window_resize(window.into(), view.size);
+        cx.run_until_parked();
+        cx.update_window(window.into(), |_, window, cx| {
+            window.render_frame(cx);
+            window.hover(over, cx);
+        })
+        .unwrap();
+        cx.executor().advance_clock(Duration::from_secs(2));
+        cx.run_until_parked();
+        cx.update_window(window.into(), |_, window, cx| {
+            window.render_frame(cx);
+            for id in ["pass-tip-agent", "pass-tip-host"] {
+                let tip = window.find(id).bounds();
+                assert!(inside(tip, view), "{over} {id}: {tip:?}");
+            }
+        })
+        .unwrap();
+    }
+    stage.hang_up(agent);
+    stage.wait(cx, "the end", |cx| passes(&stage, cx) == 0);
+}
