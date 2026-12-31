@@ -209,7 +209,7 @@ Interface texts in the code are in Russian, and the English translation is in `c
 
 ## Status
 
-Version 0.1.0, an early release. What is missing or untested:
+Version 0.1.1, an early release. What is missing or untested:
 
 - no automatic updates; the Windows installer is not signed;
 - `ProxyJump` in `~/.ssh/config` is ignored; choose the intermediate server in the [host settings](docs/guide.en.md#first-connection) instead;

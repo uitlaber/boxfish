@@ -6,6 +6,8 @@ What changes for a person who uses Boxfish. The form is that of
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-31
+
 ### Added
 
 - The licences of other people's code come with the program: `LICENSE` and
@@ -13,7 +15,7 @@ What changes for a person who uses Boxfish. The form is that of
   folder.
 - Download links in the README, so that Boxfish no longer has to be built to be
   tried.
-- A disk image for the Mac, `Boxfish-<version>-macos-arm64.dmg`. It is for Apple
+- A disk image for the Mac, `Boxfish-0.1.1-macos-arm64.dmg`. It is for Apple
   Silicon only, is not signed with a developer certificate and not notarized,
   and was tested on macOS 26 only; Intel is not tested. macOS blocks the first
   start: allow it in System Settings, Privacy & Security. Details are in
@@ -36,5 +38,6 @@ The first release: an installer for Windows; on macOS, build from source.
   Telegram.
 - Use Boxfish in English or Russian, in six themes or your own.
 
-[Unreleased]: https://github.com/uitlaber/boxfish/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/uitlaber/boxfish/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/uitlaber/boxfish/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/uitlaber/boxfish/releases/tag/v0.1.0

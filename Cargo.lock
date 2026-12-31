@@ -980,7 +980,7 @@ dependencies = [
 
 [[package]]
 name = "boxfish"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "anyhow",
  "block2 0.6.2",
@@ -1016,7 +1016,7 @@ dependencies = [
 
 [[package]]
 name = "boxfish-agents"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "boxfish-core",
  "boxfish-lang",
@@ -1037,7 +1037,7 @@ dependencies = [
 
 [[package]]
 name = "boxfish-core"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "aes",
  "anyhow",
@@ -1066,7 +1066,7 @@ dependencies = [
 
 [[package]]
 name = "boxfish-files"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "boxfish-core",
  "boxfish-lang",
@@ -1087,7 +1087,7 @@ dependencies = [
 
 [[package]]
 name = "boxfish-lang"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "serde_json",
  "sys-locale",
@@ -1095,7 +1095,7 @@ dependencies = [
 
 [[package]]
 name = "boxfish-mcp"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "boxfish-core",
  "boxfish-lang",
@@ -1115,7 +1115,7 @@ dependencies = [
 
 [[package]]
 name = "boxfish-telegram"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "boxfish-core",
  "boxfish-lang",
@@ -1141,7 +1141,7 @@ dependencies = [
 
 [[package]]
 name = "boxfish-terminal"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "alacritty_terminal",
  "boxfish-lang",
@@ -1150,7 +1150,7 @@ dependencies = [
 
 [[package]]
 name = "boxfish-tools"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "boxfish-core",
  "boxfish-lang",
@@ -4774,7 +4774,7 @@ dependencies = [
 
 [[package]]
 name = "licenses"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "serde_json",
  "two-face",
