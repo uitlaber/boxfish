@@ -8,6 +8,10 @@
 # It signs with the Apple Development certificate when the Keychain has
 # exactly one, and ad-hoc (without a certificate) otherwise. BOXFISH_SIGN
 # chooses: a name or SHA-1 of another certificate, or "-" for ad-hoc.
+#
+# The app carries LICENSE and THIRD-PARTY-LICENSES.txt. A build without the
+# second one only warns; with BOXFISH_DIST=1, set by macos-dmg.sh for an app
+# that will be given to others, it stops, and so does a stale Cargo.lock.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -21,6 +25,19 @@ app="$target/Boxfish.app"
 version="$(sed -nE 's/^version = "(.*)"$/\1/p' Cargo.toml | head -n 1)"
 [[ -n "$version" ]] || { echo "В Cargo.toml не нашлась версия" >&2; exit 1; }
 
+third_party=THIRD-PARTY-LICENSES.txt
+dist="${BOXFISH_DIST:-}"
+if [[ ! -f "$third_party" ]]; then
+    if [[ "$dist" == 1 ]]; then
+        echo "Нет $third_party: без лицензий зависимостей программу раздавать нельзя" >&2
+        exit 1
+    fi
+    echo "Предупреждение: нет $third_party, в программе не будет лицензий зависимостей. Для своего Mac это не мешает, раздавать такую сборку нельзя." >&2
+    third_party=
+fi
+locked=
+[[ "$dist" != 1 ]] || locked=--locked
+
 # A folder of its own: cargo does not rebuild when the wrapper changes, so
 # nothing built without it may be reused.
 build="$target/macos-release"
@@ -32,7 +49,7 @@ absolute="$build"
 # only in a .cargo/config.toml is not used by this build.
 BOXFISH_INNER_WRAPPER="${RUSTC_WRAPPER-${CARGO_BUILD_RUSTC_WRAPPER:-}}" BOXFISH_TARGET_DIR="$absolute" \
     RUSTC_WRAPPER="$(pwd -P)/scripts/remap-rustc.sh" \
-    cargo build --release -p boxfish --target-dir "$build"
+    cargo build ${locked:+"$locked"} --release -p boxfish --target-dir "$build"
 
 # Put together aside, so that a failed build leaves the old app alone.
 work="$(mktemp -d "$target/macos-app.XXXXXX")"
@@ -41,8 +58,11 @@ new="$work/Boxfish.app"
 mkdir -p "$new/Contents/MacOS" "$new/Contents/Resources"
 cp "$build/release/boxfish" "$new/Contents/MacOS/boxfish"
 
-cargo run --quiet -p boxfish --example make_icon -- "$work/Boxfish.iconset"
+cargo run ${locked:+"$locked"} --quiet -p boxfish --example make_icon -- "$work/Boxfish.iconset"
 iconutil --convert icns --output "$new/Contents/Resources/Boxfish.icns" "$work/Boxfish.iconset"
+
+# Before the signature, which covers them.
+cp LICENSE ${third_party:+"$third_party"} "$new/Contents/Resources/"
 
 minos="$(otool -l "$new/Contents/MacOS/boxfish" | awk '$1 == "minos" { print $2; exit }')"
 cat > "$new/Contents/Info.plist" <<PLIST
