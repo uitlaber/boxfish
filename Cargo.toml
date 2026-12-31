@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/lang", "crates/core", "crates/app", "crates/terminal", "crates/mcp", "crates/agents", "crates/files", "crates/tools", "crates/telegram"]
+members = ["crates/lang", "crates/core", "crates/app", "crates/terminal", "crates/mcp", "crates/agents", "crates/files", "crates/tools", "crates/telegram", "crates/licenses"]
 default-members = ["crates/app"]
 
 [workspace.package]

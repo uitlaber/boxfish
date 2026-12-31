@@ -7,6 +7,13 @@
 #ifndef Exe
   #error Pass /DExe=..., see scripts\windows-installer.ps1
 #endif
+; The licences go with every copy of the program.
+#ifnexist "..\LICENSE"
+  #error LICENSE is missing
+#endif
+#ifnexist "..\THIRD-PARTY-LICENSES.txt"
+  #error THIRD-PARTY-LICENSES.txt is missing: cargo run -p licenses
+#endif
 
 ; A test build (/DTestBuild) stands apart from the real one in everything, so
 ; that it can be tried on a computer where Boxfish is in use. Its program
@@ -99,6 +106,8 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 [Files]
 ; `boxfish.exe mcp` is the relay of the agents, so boxfish-mcp.exe is not needed.
 Source: "{#Exe}"; DestDir: "{app}"; DestName: "boxfish.exe"; Flags: ignoreversion
+Source: "..\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\THIRD-PARTY-LICENSES.txt"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
 ; The same AppUserModelId as the program gives itself: the notifications and the

@@ -25,13 +25,21 @@
 cargo fmt --all --check
 cargo clippy --workspace --all-targets
 cargo test --workspace
+cargo run -p licenses -- --check
 ```
 
+- Последняя команда проверяет лицензии зависимостей и что `THIRD-PARTY-LICENSES.txt` свежий; обновить файл: `cargo run -p licenses`. Нужен cargo-about: `cargo install cargo-about --locked --features cli`.
 - Автопроверки на GitHub пока нет. Запускаем эти команды на своём компьютере перед каждым вливанием в `main`.
 - Код, который зависит от системы, проверяем на ней. Общий код проверяем на обеих.
 - Новое поведение и исправленная ошибка получают тест.
 - Изменилось то, что видит человек: обновить `docs/guide.md` и `docs/guide.en.md`.
 - Новую или изменённую компоновку сначала показать владельцу на превью.
+
+## Версии и релизы
+
+- Версия одна на обе системы, в `[workspace.package]` корневого `Cargo.toml`.
+- Изменение, заметное человеку, добавляет строку в `Unreleased` файла `CHANGELOG.md` в той же ветке.
+- Как выпускать релиз: [docs/releasing.md](docs/releasing.md).
 
 ## Чего не должно быть в репозитории
 

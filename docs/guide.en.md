@@ -14,15 +14,15 @@
 - [Shortcuts](#shortcuts)
 - [If something does not work](#if-something-does-not-work)
 
-How to build and start the program is described in the [README](../README.md#build-and-run).
+Where to download the program is in the [README](../README.md#download), how to build it yourself in [Build and run](../README.md#build-and-run).
 
 The shortcuts in the text are for Windows. On a Mac it is usually `Cmd` instead of `Ctrl`; the full list is in [On a Mac](#on-a-mac).
 
 ## Installing on Windows
 
-Run `Boxfish-Setup-<version>.exe` (the [README](../README.md#build-and-run) says how to build it). No administrator rights are needed: the program is installed for you alone, into `%LOCALAPPDATA%\Programs\Boxfish`, and appears in the Start menu; a desktop icon is optional. It needs 64-bit Windows 10 version 1703 or newer.
+Download `Boxfish-Setup-<version>.exe` from the [releases page](https://github.com/uitlaber/boxfish/releases/latest), or [build it](../README.md#build-and-run), and run it. No administrator rights are needed: the program is installed for you alone, into `%LOCALAPPDATA%\Programs\Boxfish`, and appears in the Start menu; a desktop icon is optional. It needs 64-bit Windows 10 version 1703 or newer. The licences, `LICENSE` and `THIRD-PARTY-LICENSES.txt`, lie beside the program.
 
-The installer is not signed, so SmartScreen may say “Windows protected your PC”. If you built the file yourself or got it from someone you trust, click “More info” → “Run anyway”.
+The installer is not signed, so SmartScreen may say “Windows protected your PC”. If you downloaded the file from the releases page of Boxfish or built it yourself, click “More info” → “Run anyway”.
 
 **Updating.** Run the installer of the new version: it installs over the old one. If Boxfish is running, also when hidden by the clock, or agents are connected to it, the installer says so and asks what to do. It is better to quit Boxfish yourself from the menu of its icon: forcing it to close breaks off open terminals and tunnels. In silent mode (`/VERYSILENT`) nothing is changed while Boxfish runs, and the exit code is not zero.
 
