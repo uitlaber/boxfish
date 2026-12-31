@@ -75,7 +75,8 @@ notarytool)
     case "${FAKE_NOTARY:-}" in
     reject-$kind) echo '{"id":"fake-id","status":"Invalid","message":"Test Person"}' ;;
     cut-$kind) echo 'Error: the connection was lost, TeamIdentifier=ABCDE12345' >&2; exit 1 ;;
-    kill-$kind) kill -INT "$PPID"; exit 130 ;;
+    # TERM, not INT: a shell started in the background ignores INT.
+    kill-$kind) kill -TERM "$PPID"; exit 143 ;;
     *) echo '{"id":"fake-id","status":"Accepted"}' ;;
     esac ;;
 stapler)
@@ -93,7 +94,7 @@ EOS
 
 dmg="$work/repo/target/Boxfish-9.9.9-macos-arm64.dmg"
 failures=0
-# run NAME ok|fail TEXT [VARIABLE=value…]: the script has to end that way,
+# run NAME ok|fail|killed TEXT [VARIABLE=value…]: the script has to end that way,
 # say TEXT, keep the certificate to itself and leave a dmg only on success.
 run() {
     local name="$1" expected="$2" text="$3" status=0 outcome=ok problem=
@@ -105,8 +106,14 @@ run() {
         PATH="$work/bin:$PATH" FAKE="$work" "$@" \
         /bin/bash "$work/repo/scripts/macos-dmg.sh" > "$work/state/output" 2>&1 || status=$?
     [[ "$status" == 0 ]] || outcome=fail
+    [[ "$status" != 143 ]] || outcome=killed
     [[ "$outcome" == "$expected" ]] || problem="код выхода $status"
     grep -qF -- "$text" "$work/state/output" || problem="нет текста «$text»"
+    # A script that was stopped says nothing of its own and leaves nothing.
+    if [[ "$expected" == killed ]]; then
+        ! grep -q 'Apple не приняла' "$work/state/output" || problem="скрипт не прервался"
+        ! ls -d "$work/repo/target"/macos-dmg.* >/dev/null 2>&1 || problem="осталась рабочая папка"
+    fi
     ! grep -qE 'Test Person|ABCDE12345|1111111111' "$work/state/output" || problem="в выводе виден сертификат"
     if [[ "$expected" == ok ]]; then
         [[ -f "$dmg" && "$(cat "$dmg" 2>/dev/null | head -c 5)" != stale ]] || problem="нет dmg"
@@ -150,7 +157,7 @@ run "отказ по программе" fail "Журнал Apple" "${both[@]}" 
 run "отказ по dmg" fail "Apple не приняла dmg (статус: Invalid)" "${both[@]}" FAKE_NOTARY=reject-dmg
 run "обрыв связи" fail "статус: ответа нет" "${both[@]}" FAKE_NOTARY=cut-zip
 run "обрыв на dmg" fail "статус: ответа нет" "${both[@]}" FAKE_NOTARY=cut-dmg
-run "прерывание" fail "Нотаризация (dmg)" "${both[@]}" FAKE_NOTARY=kill-dmg
+run "прерывание" killed "Нотаризация (dmg)" "${both[@]}" FAKE_NOTARY=kill-dmg
 run "staple программы" fail "Не удалось прикрепить" "${both[@]}" FAKE_STAPLER=staple-app
 run "validate dmg" fail "не прошла проверку" "${both[@]}" FAKE_STAPLER=validate-dmg
 run "Gatekeeper" fail "не считает программу" "${both[@]}" FAKE_SOURCE="Developer ID"

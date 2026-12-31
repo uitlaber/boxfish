@@ -118,7 +118,11 @@ fi
 hardened=()
 [[ "${BOXFISH_HARDENED:-}" != 1 ]] || hardened=(--options runtime --timestamp)
 if ! codesign --force ${hardened[@]+"${hardened[@]}"} --sign "$identity" "$new"; then
-    echo "Не удалось подписать. Прежняя подпись без сертификата: BOXFISH_SIGN=- scripts/macos-app.sh" >&2
+    if [[ "${BOXFISH_HARDENED:-}" == 1 ]]; then
+        echo "Не удалось подписать для раздачи: проверь сертификат и связь с сервером меток времени Apple" >&2
+    else
+        echo "Не удалось подписать. Прежняя подпись без сертификата: BOXFISH_SIGN=- scripts/macos-app.sh" >&2
+    fi
     exit 1
 fi
 codesign --verify --deep --strict "$new"
