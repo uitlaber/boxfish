@@ -79,13 +79,17 @@ grep -qx 'Signature=adhoc' <<< "$signature" || fail "Подпись програ
     fail "В подписи программы есть TeamIdentifier"
 
 # No folder of this computer may be inside, as it can carry the user's name.
-paths=(-e /Users/ -e /Volumes/ -e "$PWD" -e "$(pwd -P)")
-[[ -z "${HOME:-}" || "$HOME" == / ]] || paths+=(-e "$HOME")
+# Boxfish itself has the text "/Volumes/" for its file panel, so the disks of
+# this computer are looked for by name.
+paths=(-e /Users/ -e "$PWD" -e "$(pwd -P)" -e "$(cd "$dist" && pwd -P)")
+for folder in "${HOME:-}" "${CARGO_HOME:-}" "${RUSTUP_HOME:-}" /Volumes/*; do
+    [[ -z "$folder" || "$folder" == / || "$folder" == '/Volumes/*' ]] || paths+=(-e "$folder")
+done
 status=0
-found="$(LC_ALL=C grep -rlaF "${paths[@]}" "$packed")" || status=$?
-[[ "$status" != 0 ]] || fail "В программе остались пути с этого диска:
-${found//"$work/volume/"/}"
-[[ "$status" == 1 ]] || fail "Не удалось проверить программу на пути с этого диска"
+found="$(cd "$work/volume" && LC_ALL=C grep -rlaF "${paths[@]}" Boxfish.app)" || status=$?
+[[ "$status" != 0 ]] || fail "В программе остались пути с этого компьютера, в файлах:
+$found"
+[[ "$status" == 1 ]] || fail "Не удалось проверить программу на пути с этого компьютера"
 
 hdiutil detach -quiet "$work/volume"
 mounted=
