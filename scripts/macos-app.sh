@@ -8,6 +8,8 @@
 # It signs with the Apple Development certificate when the Keychain has
 # exactly one, and ad-hoc (without a certificate) otherwise. BOXFISH_SIGN
 # chooses: a name or SHA-1 of another certificate, or "-" for ad-hoc.
+# BOXFISH_HARDENED=1, set by macos-dmg.sh for notarization, adds the hardened
+# runtime and a secure timestamp. Boxfish needs no entitlements under it.
 #
 # The app carries LICENSE and THIRD-PARTY-LICENSES.txt. A build without the
 # second one only warns; with BOXFISH_DIST=1, set by macos-dmg.sh for an app
@@ -113,8 +115,14 @@ else
         fi
     fi
 fi
-if ! codesign --force --sign "$identity" "$new"; then
-    echo "Не удалось подписать. Прежняя подпись без сертификата: BOXFISH_SIGN=- scripts/macos-app.sh" >&2
+hardened=()
+[[ "${BOXFISH_HARDENED:-}" != 1 ]] || hardened=(--options runtime --timestamp)
+if ! codesign --force ${hardened[@]+"${hardened[@]}"} --sign "$identity" "$new"; then
+    if [[ "${BOXFISH_HARDENED:-}" == 1 ]]; then
+        echo "Не удалось подписать для раздачи: проверь сертификат и связь с сервером меток времени Apple" >&2
+    else
+        echo "Не удалось подписать. Прежняя подпись без сертификата: BOXFISH_SIGN=- scripts/macos-app.sh" >&2
+    fi
     exit 1
 fi
 codesign --verify --deep --strict "$new"
