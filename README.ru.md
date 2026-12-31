@@ -14,7 +14,7 @@
 
 <p align="center">
   <a href="#что-умеет">Возможности</a> &nbsp;·&nbsp;
-  <a href="#сборка-и-запуск">Установка</a> &nbsp;·&nbsp;
+  <a href="#скачать">Установка</a> &nbsp;·&nbsp;
   <a href="#подключить-агента">Подключить&nbsp;агента</a> &nbsp;·&nbsp;
   <a href="docs/guide.md">Инструкция</a>
 </p>
@@ -78,9 +78,16 @@ SSH-клиент для Windows и macOS: терминал, файлы серв�
 **Темы и языки**<br>
 Шесть встроенных тем и свои. Русский и английский.
 
-## Сборка и запуск
+## Скачать
 
-Готовых загрузок пока нет: Boxfish нужно собрать.
+Оба файла лежат на [странице релизов](https://github.com/uitlaber/boxfish/releases/latest). Что изменилось, написано в [списке изменений](CHANGELOG.md) (по-английски).
+
+- **Windows:** `Boxfish-Setup-<версия>.exe`. Он не подписан; что напишет SmartScreen и что делать, сказано в [инструкции](docs/guide.md#установка-в-windows).
+- **macOS:** `Boxfish-<версия>-macos-arm64.dmg`. Только для процессоров Apple, без подписи сертификатом разработчика и без нотаризации, проверялся только на macOS 26; на Intel не проверялся. Первый запуск macOS заблокирует: разреши его в «Системных настройках» → «Конфиденциальность и безопасность». Подробности в [docs/macos.md](docs/macos.md).
+
+Всем остальным — сборка из исходников.
+
+## Сборка и запуск
 
 ### Windows
 
@@ -202,15 +209,15 @@ cargo run
 
 ## Состояние
 
-Версия 0.1.0, ранняя. Чего пока нет или что не проверено:
+Версия 0.1.1, ранняя. Чего пока нет или что не проверено:
 
 - нет автоматических обновлений; установщик для Windows не подписан;
 - `ProxyJump` из `~/.ssh/config` не учитывается: промежуточный сервер выбирается в [настройках хоста](docs/guide.md#первое-подключение);
-- под macOS нет подписи Developer ID и нотаризации, программа годится только для того Mac, где собрана: см. [docs/macos.md](docs/macos.md);
+- под macOS нет подписи Developer ID и нотаризации, на Mac с Intel не проверялось: см. [docs/macos.md](docs/macos.md);
 - на масштабе экрана 125 и 150 % внешний вид не проверялся.
 
 ## Лицензия
 
 Boxfish распространяется под [лицензией MIT](LICENSE).
 
-Сторонние значки: [Simple Icons](crates/app/assets/NOTICE.md) и [Material Icon Theme](crates/files/assets/LICENSE-material-icon-theme).
+Лицензии всего остального, что есть внутри программы, собраны в [THIRD-PARTY-LICENSES.txt](THIRD-PARTY-LICENSES.txt). Сторонние значки: [Simple Icons](crates/app/assets/NOTICE.md) и [Material Icon Theme](crates/files/assets/LICENSE-material-icon-theme).

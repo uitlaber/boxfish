@@ -14,7 +14,7 @@
 
 <p align="center">
   <a href="#features">Features</a> &nbsp;·&nbsp;
-  <a href="#build-and-run">Install</a> &nbsp;·&nbsp;
+  <a href="#download">Install</a> &nbsp;·&nbsp;
   <a href="#connect-an-agent">Connect&nbsp;an&nbsp;agent</a> &nbsp;·&nbsp;
   <a href="docs/guide.en.md">Guide</a>
 </p>
@@ -78,9 +78,16 @@ Answer an agent's request from your phone, using your own bot.
 **Themes and languages**<br>
 Six built-in themes, plus your own. English and Russian.
 
-## Build and run
+## Download
 
-There are no downloads yet, so you build Boxfish yourself.
+Both files are on the [releases page](https://github.com/uitlaber/boxfish/releases/latest). What changed is in the [changelog](CHANGELOG.md).
+
+- **Windows:** `Boxfish-Setup-<version>.exe`. It is not signed; the [guide](docs/guide.en.md#installing-on-windows) explains what SmartScreen says and what to do.
+- **macOS:** `Boxfish-<version>-macos-arm64.dmg`. Apple Silicon only, not signed with a developer certificate and not notarized, tested on macOS 26 only; Intel is not tested. macOS blocks the first start: allow it in System Settings, Privacy & Security. Details are in [docs/macos.md](docs/macos.md) (in Russian).
+
+For anything else, build from source.
+
+## Build and run
 
 ### Windows
 
@@ -202,15 +209,15 @@ Interface texts in the code are in Russian, and the English translation is in `c
 
 ## Status
 
-Version 0.1.0, an early release. What is missing or untested:
+Version 0.1.1, an early release. What is missing or untested:
 
 - no automatic updates; the Windows installer is not signed;
 - `ProxyJump` in `~/.ssh/config` is ignored; choose the intermediate server in the [host settings](docs/guide.en.md#first-connection) instead;
-- the macOS app has no Developer ID signature and is not notarized, so it is meant only for the Mac that built it: see [docs/macos.md](docs/macos.md) (in Russian);
+- the macOS app has no Developer ID signature and is not notarized, and Intel Macs are not tested: see [docs/macos.md](docs/macos.md) (in Russian);
 - the appearance at 125% and 150% display scaling has not been checked.
 
 ## License
 
 Boxfish is released under the [MIT License](LICENSE).
 
-Third-party icons: [Simple Icons](crates/app/assets/NOTICE.md) and [Material Icon Theme](crates/files/assets/LICENSE-material-icon-theme).
+The licences of everything else inside the program are in [THIRD-PARTY-LICENSES.txt](THIRD-PARTY-LICENSES.txt). Third-party icons: [Simple Icons](crates/app/assets/NOTICE.md) and [Material Icon Theme](crates/files/assets/LICENSE-material-icon-theme).

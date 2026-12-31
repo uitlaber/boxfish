@@ -41,6 +41,12 @@ function Build-Installer {
         ForEach-Object { $_.Matches[0].Groups[1].Value }
     if (-not $version) { Stop-Build 'В Cargo.toml не нашлась версия' }
 
+    foreach ($file in 'LICENSE', 'THIRD-PARTY-LICENSES.txt') {
+        if (-not (Test-Path -LiteralPath $file)) {
+            Stop-Build "Нет файла $file, без него установщик не собирается (cargo run -p licenses)"
+        }
+    }
+
     $iscc = Find-Iscc
     if (-not $iscc) {
         Stop-Build ("Не найден компилятор Inno Setup 6 (ISCC.exe). Установи его: " +

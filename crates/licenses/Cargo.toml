@@ -1,0 +1,13 @@
+[package]
+name = "licenses"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Writes and checks THIRD-PARTY-LICENSES.txt"
+publish = false
+
+[dependencies]
+serde_json.workspace = true
+# The same crate the highlighter links: it carries the notices of the syntax definitions.
+two-face = { version = "0.4", default-features = false, features = ["syntect-fancy"] }

@@ -1,0 +1,47 @@
+# Crates that ship no licence file in their package: "name version file..."
+# The files are under licenses/texts/. They were taken from the author's repository
+# at the released version; standard/ holds a plain text with no copyright line,
+# used only where the author publishes none.
+accesskit 0.24.1 accesskit/LICENSE-APACHE accesskit/LICENSE-MIT accesskit/LICENSE.chromium
+accesskit_consumer 0.38.0 accesskit/LICENSE-APACHE accesskit/LICENSE-MIT accesskit/LICENSE.chromium
+accesskit_macos 0.26.3 accesskit/LICENSE-APACHE accesskit/LICENSE-MIT accesskit/LICENSE.chromium
+accesskit_windows 0.34.0 accesskit/LICENSE-APACHE accesskit/LICENSE-MIT accesskit/LICENSE.chromium
+block2 0.6.2 objc2/LICENSE.md standard/MIT.txt
+dispatch2 0.3.1 objc2/LICENSE.md standard/MIT.txt
+gpui-kit 1.1.0 gpui-kit/LICENSE-APACHE
+lyon_geom 1.0.20 lyon/LICENSE-APACHE lyon/LICENSE-MIT
+lyon_path 1.0.19 lyon/LICENSE-APACHE lyon/LICENSE-MIT
+mac 0.1.1 standard/MIT.txt
+objc-sys 0.3.5 objc2/LICENSE.txt
+objc2 0.5.3 objc2/LICENSE.txt
+objc2 0.6.5 objc2/LICENSE.md standard/MIT.txt
+objc2-app-kit 0.2.2 objc2/LICENSE.txt
+objc2-app-kit 0.3.2 objc2/LICENSE.md standard/MIT.txt
+objc2-cloud-kit 0.3.2 objc2/LICENSE.md standard/MIT.txt
+objc2-core-data 0.3.2 objc2/LICENSE.md standard/MIT.txt
+objc2-core-foundation 0.3.2 objc2/LICENSE.md standard/MIT.txt
+objc2-core-graphics 0.3.2 objc2/LICENSE.md standard/MIT.txt
+objc2-core-image 0.3.2 objc2/LICENSE.md standard/MIT.txt
+objc2-core-services 0.3.2 objc2/LICENSE.md standard/MIT.txt
+objc2-core-text 0.3.2 objc2/LICENSE.md standard/MIT.txt
+objc2-core-video 0.3.2 objc2/LICENSE.md standard/MIT.txt
+objc2-encode 4.1.0 objc2/LICENSE.md standard/MIT.txt
+objc2-foundation 0.2.2 objc2/LICENSE.txt
+objc2-foundation 0.3.2 objc2/LICENSE.md standard/MIT.txt
+objc2-local-authentication 0.3.2 objc2/LICENSE.md standard/MIT.txt
+objc2-metal 0.3.2 objc2/LICENSE.md standard/MIT.txt
+objc2-quartz-core 0.3.2 objc2/LICENSE.md standard/MIT.txt
+objc2-security 0.3.2 objc2/LICENSE.md standard/MIT.txt
+objc2-uniform-type-identifiers 0.3.2 objc2/LICENSE.md standard/MIT.txt
+objc2-user-notifications 0.3.2 objc2/LICENSE.md standard/MIT.txt
+pageant 0.2.5 russh/LICENSE.txt
+pathfinder_geometry 0.5.1 pathfinder/LICENSE-APACHE pathfinder/LICENSE-MIT
+pathfinder_simd 0.5.7 pathfinder/LICENSE-APACHE pathfinder/LICENSE-MIT
+profiling 1.0.18 profiling/LICENSE-APACHE profiling/LICENSE-MIT
+russh 0.67.1 russh/LICENSE.txt
+russh-cryptovec 0.66.2 russh/LICENSE.txt
+russh-util 0.66.0 russh/LICENSE.txt
+rust-i18n-support 4.2.4 rust-i18n-support/LICENSE
+seahash 4.1.0 standard/MIT.txt
+svg_fmt 0.4.5 svg_fmt/LICENSE
+taffy 0.16.1 taffy/LICENSE
