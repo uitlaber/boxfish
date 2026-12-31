@@ -53,7 +53,7 @@ pub struct AgentsPage {
     lines: Vec<JournalEntry>,
     fitting: usize,
     limit: usize,
-    passes: Entity<PassList>,
+    pub(crate) passes: Entity<PassList>,
     scroll: ScrollHandle,
     /// Bring the open line into view once it is drawn.
     bring: Rc<Cell<bool>>,

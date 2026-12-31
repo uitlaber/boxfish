@@ -3,11 +3,14 @@
 use crate::{
     app::{
         Boxfish, DeleteSelected, HOSTS_CONTEXT, OpenSelected, SelectLeft, SelectNext,
-        SelectPrevious, SelectRight, View,
+        SelectPrevious, SelectRight, TEXT_SIZE, View,
     },
     hotkeys::hint,
-    widgets::{empty_state, environment_label, key_hint, last_used, logo, os_badge},
+    widgets::{
+        empty_state, environment_label, environment_name, key_hint, last_used, logo, os_badge,
+    },
 };
+use boxfish_agents::{cut_name, name_width, names_tip, one_line};
 use boxfish_core::{
     model::{Host, HostId, new_id, parse_target},
     secrets::{self, Secret},
@@ -36,6 +39,8 @@ const DETAILS_MIN: f32 = 260.;
 const DETAILS_MAX: f32 = 600.;
 /// What the host list keeps when its neighbour is dragged wide.
 const LIST_MIN: f32 = 412.;
+/// What the address keeps in a row whose name takes its room.
+const LEAST_ADDRESS: f32 = 72.;
 
 /// The width the host settings get beside a list, out of `room` for both.
 fn details_width(wanted: f32, room: f32) -> f32 {
@@ -435,8 +440,34 @@ impl Boxfish {
             .into_any_element()
     }
 
-    fn host_row(&self, host: &Host, show_date: bool, cx: &mut Context<Self>) -> AnyElement {
+    /// The name of a host in the list, with the whole of it in a tooltip.
+    fn host_name(&self, host: &Host) -> impl IntoElement + use<> {
+        let (cut, _layout) = cut_name(&host.name);
+        #[cfg(test)]
+        self.host_names
+            .borrow_mut()
+            .insert(host.id.clone(), _layout);
+        let whole = vec![("host-tip-name", one_line(&host.name))];
+        cut.id(SharedString::from(format!("name-of-{}", host.id)))
+            .tooltip(names_tip(whole))
+            .test_support()
+    }
+
+    fn host_row(
+        &self,
+        host: &Host,
+        width: f32,
+        window: &Window,
+        cx: &mut Context<Self>,
+    ) -> AnyElement {
         let theme = cx.theme();
+        let show_date = width > 560.;
+        // A name that does not fit its share takes room from the address.
+        // Margins, padding, the badge, the gaps and the date are not shared.
+        let fixed = 32. + 24. + 24. + if show_date { 92. + 12. } else { 0. };
+        let name = name_width(&host.name, FontWeight::NORMAL, TEXT_SIZE, window)
+            + label_room(host, window);
+        let least_name = name.min(px(width - fixed - LEAST_ADDRESS)).max(px(110.));
         let on = self.selected.as_ref() == Some(&host.id);
         let row = h_flex()
             .id(SharedString::from(format!("host-{}", host.id)))
@@ -456,10 +487,10 @@ impl Boxfish {
             .child(os_badge(host.os.as_ref(), 24., cx))
             .child(
                 grow(h_flex(), 1.1)
-                    .min_w(px(110.))
+                    .min_w(least_name)
                     .gap_2()
-                    .child(div().min_w_0().truncate().child(host.name.clone()))
-                    .children(environment_label(host, cx)),
+                    .child(self.host_name(host))
+                    .children(environment_label(host, cx).map(|label| labelled(host, label))),
             )
             .child(
                 grow(div(), 1.5)
@@ -468,7 +499,9 @@ impl Boxfish {
                     .font_family(theme.mono_font_family.clone())
                     .text_size(px(13.))
                     .text_color(theme.muted_foreground)
-                    .child(shown_target(host)),
+                    .child(shown_target(host))
+                    .id(SharedString::from(format!("address-of-{}", host.id)))
+                    .test_support(),
             )
             .when(show_date, |this| {
                 this.child(
@@ -485,8 +518,25 @@ impl Boxfish {
         self.host_item(host, row, cx)
     }
 
-    fn host_card(&self, host: &Host, cx: &mut Context<Self>) -> AnyElement {
+    fn host_card(
+        &self,
+        host: &Host,
+        width: f32,
+        window: &Window,
+        cx: &mut Context<Self>,
+    ) -> AnyElement {
         let theme = cx.theme();
+        // Borders, padding, the badge and its gap leave this for the text.
+        let room = px(width - 2. - 24. - 38. - 12.);
+        let name = name_width(&host.name, FontWeight::NORMAL, TEXT_SIZE, window);
+        // The label goes to the address when the name needs its line.
+        let below = name + label_room(host, window) > room;
+        let (above, below) = match environment_label(host, cx) {
+            label if below => (None, label),
+            label => (label, None),
+        };
+        let above = above.map(|label| labelled(host, label));
+        let below = below.map(|label| labelled(host, label));
         let on = self.selected.as_ref() == Some(&host.id);
         let card = h_flex()
             .id(SharedString::from(format!("host-{}", host.id)))
@@ -514,21 +564,29 @@ impl Boxfish {
                         h_flex()
                             .gap_2()
                             .min_w_0()
-                            .child(div().min_w_0().truncate().child(host.name.clone()))
-                            .children(environment_label(host, cx)),
+                            .child(self.host_name(host))
+                            .children(above),
                     )
                     .child(
-                        div()
-                            .truncate()
-                            .font_family(theme.mono_font_family.clone())
-                            .text_size(px(12.5))
-                            .line_height(px(20.))
-                            .text_color(theme.muted_foreground)
-                            .child(if host.address.is_empty() {
-                                t!("адрес не указан").to_string()
-                            } else {
-                                host.address.clone()
-                            }),
+                        h_flex()
+                            .gap_2()
+                            .min_w_0()
+                            .child(
+                                div()
+                                    .flex_1()
+                                    .min_w_0()
+                                    .truncate()
+                                    .font_family(theme.mono_font_family.clone())
+                                    .text_size(px(12.5))
+                                    .line_height(px(20.))
+                                    .text_color(theme.muted_foreground)
+                                    .child(if host.address.is_empty() {
+                                        t!("адрес не указан").to_string()
+                                    } else {
+                                        host.address.clone()
+                                    }),
+                            )
+                            .children(below),
                     ),
             );
         self.host_item(host, card, cx)
@@ -600,6 +658,8 @@ impl Boxfish {
         let cards = store.settings.host_cards;
         let titled = groups.len() > 1 || !groups[0].0.is_empty();
         let columns = card_columns(width);
+        // As `card_columns` counts: margins of 16 and gaps of 8.
+        let card_width = (width - 32. - 8. * (columns - 1) as f32) / columns as f32;
         let mut lines = Vec::new();
         let mut selected_line = None;
         for (name, hosts) in groups {
@@ -638,7 +698,7 @@ impl Boxfish {
                     if is_selected(&host) {
                         selected_line = Some(lines.len());
                     }
-                    lines.push(self.host_row(host, width > 560., cx));
+                    lines.push(self.host_row(host, width, window, cx));
                 }
                 continue;
             }
@@ -656,10 +716,10 @@ impl Boxfish {
                         .pb(px(6.))
                         // Equal cells, also in a short last line.
                         .children((0..columns).map(|at| {
-                            div()
-                                .flex_1()
-                                .min_w_0()
-                                .children(line.get(at).map(|host| self.host_card(host, cx)))
+                            div().flex_1().min_w_0().children(
+                                line.get(at)
+                                    .map(|host| self.host_card(host, card_width, window, cx)),
+                            )
                         }))
                         .into_any_element(),
                 );
@@ -790,6 +850,20 @@ impl Boxfish {
 
 fn card_columns(width: f32) -> usize {
     (((width - 32. + 8.) / (180. + 8.)).floor() as usize).max(1)
+}
+
+/// The environment label under an id a test finds it by.
+fn labelled(host: &Host, label: Div) -> impl IntoElement + use<> {
+    label
+        .id(SharedString::from(format!("label-of-{}", host.id)))
+        .test_support()
+}
+
+/// What `environment_label` and its gap take beside a name.
+fn label_room(host: &Host, window: &Window) -> Pixels {
+    environment_name(host.environment).map_or(px(0.), |text| {
+        name_width(text, FontWeight::NORMAL, px(12.), window) + px(8.)
+    })
 }
 
 /// A flex item that takes `share` of the free width, whatever its content.

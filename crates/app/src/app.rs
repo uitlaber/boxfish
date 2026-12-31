@@ -92,6 +92,10 @@ pub fn bind_keys(cx: &mut App) {
     hotkeys::init(cx);
 }
 
+/// The text of the window. The host list measures its names with it before
+/// the frame has it in the style.
+pub(crate) const TEXT_SIZE: Pixels = px(14.);
+
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum View {
     Hosts,
@@ -109,6 +113,11 @@ pub struct Boxfish {
     pub search: Entity<InputState>,
     pub list_focus: FocusHandle,
     pub list_scroll: ScrollHandle,
+    /// The names in the host list as the last frame laid them out, cut and
+    /// all: a test cannot read painted text otherwise.
+    #[cfg(test)]
+    pub(crate) host_names:
+        std::cell::RefCell<std::collections::HashMap<boxfish_core::model::HostId, TextLayout>>,
     /// Scroll the selected host into view at the next frame.
     pub reveal: bool,
     pub form: HostForm,
@@ -316,6 +325,8 @@ impl Boxfish {
             search,
             list_focus: cx.focus_handle(),
             list_scroll: ScrollHandle::new(),
+            #[cfg(test)]
+            host_names: Default::default(),
             reveal: false,
             form,
             details_tab: DetailsTab::Settings,
@@ -761,7 +772,7 @@ impl Render for Boxfish {
             .size_full()
             .bg(cx.theme().background)
             .text_color(cx.theme().foreground)
-            .text_size(px(14.))
+            .text_size(TEXT_SIZE)
             .on_action(cx.listener(|this, _: &FindHost, window, cx| {
                 if this.current.is_some() || this.switcher.is_some() {
                     return cx.propagate();
