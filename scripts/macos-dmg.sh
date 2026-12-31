@@ -252,5 +252,5 @@ if [[ -n "$sign" ]]; then
     echo "Подпись: Developer ID, нотаризовано Apple"
 else
     echo "Подпись: без сертификата (ad-hoc), не нотаризовано: после скачивания macOS заблокирует эту программу."
-    echo "Для раздачи задай BOXFISH_DIST_SIGN и BOXFISH_NOTARY_PROFILE, см. docs/macos.md"
+    echo "Чтобы macOS её не блокировала, задай BOXFISH_DIST_SIGN и BOXFISH_NOTARY_PROFILE, см. docs/macos.md"
 fi
