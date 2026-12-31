@@ -17,7 +17,7 @@ fail() {
 }
 [[ "$(uname)" == Darwin ]] || fail "dmg собирается только на macOS"
 [[ "$(uname -m)" == arm64 ]] || fail "dmg собирается только на Mac с процессором Apple"
-changes="$(git status --porcelain)" || fail "Нужен репозиторий git: по нему проверяется, что правки закоммичены"
+changes="$(git status --porcelain --untracked-files=normal)" || fail "Нужен репозиторий git: по нему проверяется, что правки закоммичены"
 [[ -z "$changes" ]] || fail "Есть незакоммиченные правки, dmg из них не собирается:
 $changes"
 
