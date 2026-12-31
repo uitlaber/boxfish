@@ -531,6 +531,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 ------------------------------------------------------------------------------
 Used by:
   Rust standard library: addr2line-0.25.1
+  Rust standard library: addr2line-0.27.1
   Rust standard library: cfg-if-1.0.4
   Rust standard library: gimli-0.34.0
   Rust standard library: hashbrown-0.12.3
@@ -958,6 +959,7 @@ limitations under the License.
 ------------------------------------------------------------------------------
 Used by:
   Rust standard library: addr2line-0.25.1
+  Rust standard library: addr2line-0.27.1
   addr2line 0.27.1
 
 Copyright (c) 2016-2018 The gimli Developers
@@ -1412,6 +1414,7 @@ Used by:
   Rust standard library: libc-0.2.184
   Rust standard library: libc-0.2.189
   Rust standard library: miniz_oxide-0.8.9
+  Rust standard library: miniz_oxide-0.9.1
   Rust standard library: rustc-literal-escaper-0.0.8
   accesskit 0.24.1
   accesskit_consumer 0.38.0
@@ -1661,6 +1664,7 @@ DEALINGS IN THE SOFTWARE.
 ------------------------------------------------------------------------------
 Used by:
   Rust standard library: memchr-2.8.0
+  Rust standard library: memchr-2.8.3
   aho-corasick 1.1.5
   byteorder 1.5.1
   byteorder-lite 0.1.0
@@ -1706,6 +1710,7 @@ For more information, please refer to <http://unlicense.org/>
 ------------------------------------------------------------------------------
 Used by:
   Rust standard library: memchr-2.8.0
+  Rust standard library: memchr-2.8.3
   aho-corasick 1.1.5
   byteorder 1.5.1
   byteorder-lite 0.1.0
@@ -1745,7 +1750,31 @@ THE SOFTWARE.
 
 ------------------------------------------------------------------------------
 Used by:
+  Rust standard library: memchr-2.8.3
+  aho-corasick 1.1.5
+  byteorder 1.5.1
+  globset 0.4.22
+  jiff 0.2.46
+  jiff 1.1.1
+  jiff-core 0.1.8
+  jiff-core 1.1.1
+  jiff-tzdb 0.1.10
+  jiff-tzdb 1.0.0
+  jiff-tzdb-platform 0.1.3
+  jiff-tzdb-platform 1.0.0
+  memchr 2.8.4
+  same-file 1.0.6
+  walkdir 2.5.1
+  winapi-util 0.1.11
+
+This project is dual-licensed under the Unlicense and MIT licenses.
+
+You may use this code under the terms of either license.
+
+------------------------------------------------------------------------------
+Used by:
   Rust standard library: miniz_oxide-0.8.9
+  Rust standard library: miniz_oxide-0.9.1
   miniz_oxide 0.8.9
   miniz_oxide 0.9.1
 
@@ -1767,6 +1796,7 @@ Permission is granted to anyone to use this software for any purpose, including 
 ------------------------------------------------------------------------------
 Used by:
   Rust standard library: miniz_oxide-0.8.9
+  Rust standard library: miniz_oxide-0.9.1
   miniz_oxide 0.8.9
   miniz_oxide 0.9.1
 
@@ -2420,28 +2450,6 @@ CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
 OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
-
-------------------------------------------------------------------------------
-Used by:
-  aho-corasick 1.1.5
-  byteorder 1.5.1
-  globset 0.4.22
-  jiff 0.2.46
-  jiff 1.1.1
-  jiff-core 0.1.8
-  jiff-core 1.1.1
-  jiff-tzdb 0.1.10
-  jiff-tzdb 1.0.0
-  jiff-tzdb-platform 0.1.3
-  jiff-tzdb-platform 1.0.0
-  memchr 2.8.4
-  same-file 1.0.6
-  walkdir 2.5.1
-  winapi-util 0.1.11
-
-This project is dual-licensed under the Unlicense and MIT licenses.
-
-You may use this code under the terms of either license.
 
 ------------------------------------------------------------------------------
 Used by:

@@ -21,7 +21,7 @@ What changes for a person who uses Boxfish. The form is that of
 
 ## [0.1.0] - 2026-12-31
 
-The first release, for Windows and macOS.
+The first release: an installer for Windows; on macOS, build from source.
 
 ### Added
 
